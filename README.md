@@ -1,4 +1,4 @@
-# [Nazwa Aplikacji] — Minimalist Pomodoro & Task App (Android)
+# Pacer — Minimalist Pomodoro & Task App (Android)
 
 Natywna, szybka i w 100% offline aplikacja Pomodoro na Androida z listą zadań w stylu Todoist-lite, dziennymi statystykami nauki oraz widgetami na ekran główny.
 
