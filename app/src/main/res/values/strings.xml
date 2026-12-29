@@ -111,7 +111,7 @@
     <string name="settings_test_feedback">Testuj</string>
     <string name="settings_stop_feedback">Zatrzymaj</string>
     <string name="settings_offline_footer">100% offline • Wszystkie dane pozostają na tym urządzeniu.</string>
-    <string name="settings_version_footer">Pacer v%1$s • 100% offline</string>
+    <string name="settings_version_footer">Pacer v%1$s • 100%% offline</string>
     <string name="settings_update_available">Pobierz aktualizację v%1$s</string>
 
     <string name="update_banner_text">Dostępna nowa wersja v%1$s</string>
