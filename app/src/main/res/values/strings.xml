@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pacer</string>
+
+    <string name="tab_timer">Timer</string>
+    <string name="tab_tasks">Zadania</string>
+    <string name="tab_stats">Statystyki</string>
+    <string name="tab_settings">Ustawienia</string>
+
+    <string name="theme_paper">Paper</string>
+    <string name="theme_analog">Analog</string>
+    <string name="theme_dark_oled">Dark OLED</string>
+
+    <string name="timer_notification_channel_name">Licznik Pomodoro</string>
+    <string name="timer_notification_channel_desc">Powiadomienie o aktywnej sesji skupienia i przerwie</string>
+</resources>
