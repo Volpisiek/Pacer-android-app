@@ -8,6 +8,8 @@ import com.pacer.app.data.repository.OfflineSessionRepository
 import com.pacer.app.data.repository.OfflineTaskRepository
 import com.pacer.app.data.repository.SessionRepository
 import com.pacer.app.data.repository.TaskRepository
+import com.pacer.app.data.update.GitHubReleaseUpdateChecker
+import com.pacer.app.data.update.UpdateChecker
 import com.pacer.app.service.CompletionFeedback
 import com.pacer.app.service.PomodoroTimerController
 import com.pacer.app.service.SessionCompletionFeedback
@@ -16,6 +18,7 @@ interface AppContainer {
     val preferencesRepository: PreferencesRepository
     val taskRepository: TaskRepository
     val sessionRepository: SessionRepository
+    val updateChecker: UpdateChecker
     val completionFeedback: CompletionFeedback
     val timerController: PomodoroTimerController
 }
@@ -37,6 +40,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val sessionRepository: SessionRepository by lazy {
         OfflineSessionRepository(database.pomodoroSessionDao())
+    }
+
+    override val updateChecker: UpdateChecker by lazy {
+        GitHubReleaseUpdateChecker()
     }
 
     override val completionFeedback: CompletionFeedback by lazy {

@@ -33,6 +33,7 @@ release/
 # Signing keys and secrets
 *.jks
 *.keystore
+!app/debug.keystore
 
 # Memory dumps and logs
 *.hprof

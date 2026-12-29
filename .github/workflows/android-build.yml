@@ -40,20 +40,35 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           fi
 
-      - name: Run unit tests and build debug APK
-        run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
+      - name: Compute build version
+        id: version
+        run: |
+          VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          VERSION_NAME="0.1.${GITHUB_RUN_NUMBER}"
+          echo "code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Building Pacer v${VERSION_NAME} (versionCode=${VERSION_CODE})"
 
-      - name: Rename APK to Pacer.apk
+      - name: Run unit tests and build debug APK
+        run: gradle :app:testDebugUnitTest :app:assembleDebug -PPACER_VERSION_CODE=${{ steps.version.outputs.code }} -PPACER_VERSION_NAME=${{ steps.version.outputs.name }} --stacktrace
+
+      - name: Package Pacer.apk and version.json
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/Pacer.apk
-          ls -lh dist/Pacer.apk
+          cat > dist/version.json <<EOF
+          {"versionCode": ${{ steps.version.outputs.code }}, "versionName": "${{ steps.version.outputs.name }}", "apkUrl": "https://github.com/Volpisiek/Pacer-android-app/releases/latest/download/Pacer.apk"}
+          EOF
+          ls -lh dist/Pacer.apk dist/version.json
+          cat dist/version.json
 
       - name: Upload Pacer.apk artifact
         uses: actions/upload-artifact@v4
         with:
           name: Pacer-APK
-          path: dist/Pacer.apk
+          path: |
+            dist/Pacer.apk
+            dist/version.json
 
       - name: Create or update latest GitHub Release
         env:
@@ -64,12 +79,15 @@ jobs:
           git tag -f latest HEAD
           git push origin refs/tags/latest --force
 
+          TITLE="Pacer v${{ steps.version.outputs.name }}"
+          NOTES="Automatycznie zbudowany plik Pacer.apk v${{ steps.version.outputs.name }} (versionCode: ${{ steps.version.outputs.code }}, commit \`${GITHUB_SHA::7}\`). Podpisany stałym kluczem debugowym, więc kolejne aktualizacje instalują się na starą wersję bez utraty danych."
+
           if gh release view latest > /dev/null 2>&1; then
-            gh release upload latest dist/Pacer.apk --clobber
-            gh release edit latest --latest --title "Pacer (latest)" --notes "Automatycznie zbudowany plik Pacer.apk z commita \`${GITHUB_SHA::7}\` (debug build, bez wymaganego keystore)."
+            gh release upload latest dist/Pacer.apk dist/version.json --clobber
+            gh release edit latest --latest --title "$TITLE" --notes "$NOTES"
           else
-            gh release create latest dist/Pacer.apk \
+            gh release create latest dist/Pacer.apk dist/version.json \
               --latest \
-              --title "Pacer (latest)" \
-              --notes "Automatycznie zbudowany plik Pacer.apk z commita \`${GITHUB_SHA::7}\` (debug build, bez wymaganego keystore)."
+              --title "$TITLE" \
+              --notes "$NOTES"
           fi

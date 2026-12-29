@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pacer.app.R
@@ -38,6 +40,7 @@ import com.pacer.app.data.model.AppTheme
 import com.pacer.app.data.model.CompletionSoundMode
 import com.pacer.app.data.model.QuoteAuthorFilter
 import com.pacer.app.data.preferences.UserPreferences
+import com.pacer.app.data.update.AppUpdateInfo
 import com.pacer.app.service.PomodoroTimerState
 import com.pacer.app.service.TimerPhase
 import com.pacer.app.ui.components.PacerPrimaryButton
@@ -79,7 +82,11 @@ fun PacerRoot(
     onSetCompletionSoundMode: (CompletionSoundMode) -> Unit,
     onSetVibrationEnabled: (Boolean) -> Unit,
     onTestFeedback: () -> Unit,
-    onStopFeedback: () -> Unit
+    onStopFeedback: () -> Unit,
+    installedVersionName: String = "0.1.0",
+    availableUpdate: AppUpdateInfo? = null,
+    onDownloadUpdate: (String) -> Unit = {},
+    onDismissUpdate: () -> Unit = {}
 ) {
     if (!preferences.onboardingCompleted) {
         OnboardingThemeScreen(
@@ -109,7 +116,11 @@ fun PacerRoot(
             onSetCompletionSoundMode = onSetCompletionSoundMode,
             onSetVibrationEnabled = onSetVibrationEnabled,
             onTestFeedback = onTestFeedback,
-            onStopFeedback = onStopFeedback
+            onStopFeedback = onStopFeedback,
+            installedVersionName = installedVersionName,
+            availableUpdate = availableUpdate,
+            onDownloadUpdate = onDownloadUpdate,
+            onDismissUpdate = onDismissUpdate
         )
     }
 }
@@ -206,7 +217,11 @@ private fun MainShell(
     onSetCompletionSoundMode: (CompletionSoundMode) -> Unit,
     onSetVibrationEnabled: (Boolean) -> Unit,
     onTestFeedback: () -> Unit,
-    onStopFeedback: () -> Unit
+    onStopFeedback: () -> Unit,
+    installedVersionName: String = "0.1.0",
+    availableUpdate: AppUpdateInfo? = null,
+    onDownloadUpdate: (String) -> Unit = {},
+    onDismissUpdate: () -> Unit = {}
 ) {
     val colors = PacerTheme.colors
     var currentTab by rememberSaveable { mutableStateOf(PacerTab.TIMER) }
@@ -268,53 +283,113 @@ private fun MainShell(
                 onExitFullScreen = { isFullScreenTimer = false }
             )
         } else {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = 24.dp, vertical = 20.dp)
             ) {
-                when (currentTab) {
-                    PacerTab.TIMER -> TimerScreen(
-                        timerState = timerState,
-                        todaySummary = todaySummary,
-                        onStartOrResume = onStartOrResumeTimer,
-                        onPause = onPauseTimer,
-                        onReset = onResetTimer,
-                        onSwitchPhase = onSwitchPhase,
-                        onSelectPreset = onSelectPreset,
-                        quoteAuthorFilter = preferences.quoteAuthorFilter,
-                        isFullScreen = false,
-                        onEnterFullScreen = { isFullScreenTimer = true },
-                        onExitFullScreen = { isFullScreenTimer = false }
+                if (availableUpdate != null) {
+                    UpdateAvailableBanner(
+                        update = availableUpdate,
+                        onDownload = { onDownloadUpdate(availableUpdate.apkUrl) },
+                        onDismiss = onDismissUpdate
                     )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
 
-                    PacerTab.TASKS -> TasksScreen(
-                        tasks = tasks,
-                        onAddTask = onAddTask,
-                        onToggleTask = onToggleTask,
-                        onDeleteTask = onDeleteTask
-                    )
+                Box(modifier = Modifier.weight(1f)) {
+                    when (currentTab) {
+                        PacerTab.TIMER -> TimerScreen(
+                            timerState = timerState,
+                            todaySummary = todaySummary,
+                            onStartOrResume = onStartOrResumeTimer,
+                            onPause = onPauseTimer,
+                            onReset = onResetTimer,
+                            onSwitchPhase = onSwitchPhase,
+                            onSelectPreset = onSelectPreset,
+                            quoteAuthorFilter = preferences.quoteAuthorFilter,
+                            isFullScreen = false,
+                            onEnterFullScreen = { isFullScreenTimer = true },
+                            onExitFullScreen = { isFullScreenTimer = false }
+                        )
 
-                    PacerTab.STATS -> StatsScreen(
-                        todaySummary = todaySummary,
-                        activityRange = activityRange,
-                        recentSessions = recentSessions
-                    )
+                        PacerTab.TASKS -> TasksScreen(
+                            tasks = tasks,
+                            onAddTask = onAddTask,
+                            onToggleTask = onToggleTask,
+                            onDeleteTask = onDeleteTask
+                        )
 
-                    PacerTab.SETTINGS -> SettingsScreen(
-                        preferences = preferences,
-                        onSelectTheme = onSelectTheme,
-                        onSetAutoStartNextPhase = onSetAutoStartNextPhase,
-                        onSetQuoteAuthorFilter = onSetQuoteAuthorFilter,
-                        onSetCompletionSoundMode = onSetCompletionSoundMode,
-                        onSetVibrationEnabled = onSetVibrationEnabled,
-                        onTestFeedback = onTestFeedback,
-                        onStopFeedback = onStopFeedback
-                    )
+                        PacerTab.STATS -> StatsScreen(
+                            todaySummary = todaySummary,
+                            activityRange = activityRange,
+                            recentSessions = recentSessions
+                        )
+
+                        PacerTab.SETTINGS -> SettingsScreen(
+                            preferences = preferences,
+                            onSelectTheme = onSelectTheme,
+                            onSetAutoStartNextPhase = onSetAutoStartNextPhase,
+                            onSetQuoteAuthorFilter = onSetQuoteAuthorFilter,
+                            onSetCompletionSoundMode = onSetCompletionSoundMode,
+                            onSetVibrationEnabled = onSetVibrationEnabled,
+                            onTestFeedback = onTestFeedback,
+                            onStopFeedback = onStopFeedback,
+                            installedVersionName = installedVersionName,
+                            availableUpdate = availableUpdate,
+                            onDownloadUpdate = onDownloadUpdate
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun UpdateAvailableBanner(
+    update: AppUpdateInfo,
+    onDownload: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = PacerTheme.colors
+    val tokens = PacerTheme.tokens
+    val dismissCd = stringResource(R.string.update_banner_dismiss_cd)
+    val shape = RoundedCornerShape(tokens.cornerRadius)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(width = tokens.borderWidth, color = colors.border, shape = shape)
+            .background(color = colors.surface, shape = shape)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = stringResource(R.string.update_banner_text, update.versionName),
+            style = PacerTheme.typography.caption,
+            color = colors.textPrimary,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = stringResource(R.string.update_banner_action),
+            style = PacerTheme.typography.caption,
+            color = colors.accent,
+            modifier = Modifier
+                .clickable(onClick = onDownload)
+                .padding(horizontal = 8.dp, vertical = 2.dp)
+        )
+        Text(
+            text = "×",
+            style = PacerTheme.typography.caption,
+            color = colors.textSecondary,
+            modifier = Modifier
+                .semantics { contentDescription = dismissCd }
+                .clickable(onClick = onDismiss)
+                .padding(start = 4.dp, end = 2.dp, top = 2.dp, bottom = 2.dp)
+        )
     }
 }
 

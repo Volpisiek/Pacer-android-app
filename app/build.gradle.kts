@@ -9,12 +9,24 @@ android {
     namespace = "com.pacer.app"
     compileSdk = 35
 
+    val pacerVersionCode = providers.gradleProperty("PACER_VERSION_CODE").orNull?.toIntOrNull() ?: 1
+    val pacerVersionName = providers.gradleProperty("PACER_VERSION_NAME").orNull ?: "0.1.0"
+
     defaultConfig {
         applicationId = "com.pacer.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = pacerVersionCode
+        versionName = pacerVersionName
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

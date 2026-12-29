@@ -2,6 +2,7 @@ package com.pacer.app.ui.settings
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import com.pacer.app.data.model.AppTheme
 import com.pacer.app.data.model.CompletionSoundMode
 import com.pacer.app.data.model.QuoteAuthorFilter
 import com.pacer.app.data.preferences.UserPreferences
+import com.pacer.app.data.update.AppUpdateInfo
 import com.pacer.app.ui.components.PacerCard
 import com.pacer.app.ui.components.PacerSecondaryButton
 import com.pacer.app.ui.components.PacerSectionHeader
@@ -46,7 +48,10 @@ fun SettingsScreen(
     onSetVibrationEnabled: (Boolean) -> Unit,
     onTestFeedback: () -> Unit,
     onStopFeedback: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    installedVersionName: String = "0.1.0",
+    availableUpdate: AppUpdateInfo? = null,
+    onDownloadUpdate: (String) -> Unit = {}
 ) {
     val colors = PacerTheme.colors
     val typography = PacerTheme.typography
@@ -193,11 +198,23 @@ fun SettingsScreen(
             }
         }
 
-        Text(
-            text = stringResource(R.string.settings_offline_footer),
-            style = typography.caption,
-            color = colors.textSecondary
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.settings_version_footer, installedVersionName),
+                style = typography.caption,
+                color = colors.textSecondary
+            )
+            if (availableUpdate != null) {
+                Text(
+                    text = stringResource(R.string.settings_update_available, availableUpdate.versionName),
+                    style = typography.caption,
+                    color = colors.accent,
+                    modifier = Modifier
+                        .clickable { onDownloadUpdate(availableUpdate.apkUrl) }
+                        .padding(vertical = 2.dp)
+                )
+            }
+        }
     }
 }
 

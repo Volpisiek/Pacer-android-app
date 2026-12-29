@@ -1,14 +1,20 @@
 package com.pacer.app
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pacer.app.data.local.model.DailyActivitySummary
+import com.pacer.app.data.update.AppUpdateInfo
 import com.pacer.app.ui.PacerRoot
 import com.pacer.app.ui.theme.PacerTheme
 import com.pacer.app.widget.PacerWidgetUpdater
@@ -27,11 +33,21 @@ class MainActivity : ComponentActivity() {
         val sessionRepository = container.sessionRepository
         val timerController = container.timerController
         val completionFeedback = container.completionFeedback
+        val updateChecker = container.updateChecker
 
         setContent {
             val scope = rememberCoroutineScope()
             val todayEpochDay = remember { LocalDate.now().toEpochDay() }
             val rangeStartEpochDay = remember(todayEpochDay) { todayEpochDay - 83L }
+            val installedVersion = remember {
+                updateChecker.getInstalledVersion(applicationContext)
+            }
+            var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
+            var isUpdateDismissed by remember { mutableStateOf(false) }
+
+            LaunchedEffect(Unit) {
+                availableUpdate = updateChecker.checkForUpdate(installedVersion.versionCode)
+            }
 
             val preferences by preferencesRepository.preferencesFlow
                 .collectAsStateWithLifecycle(initialValue = null)
@@ -110,6 +126,16 @@ class MainActivity : ComponentActivity() {
                     },
                     onStopFeedback = {
                         completionFeedback.stopPlayback()
+                    },
+                    installedVersionName = installedVersion.versionName,
+                    availableUpdate = if (isUpdateDismissed) null else availableUpdate,
+                    onDownloadUpdate = { url ->
+                        runCatching {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                        }
+                    },
+                    onDismissUpdate = {
+                        isUpdateDismissed = true
                     }
                 )
             }
