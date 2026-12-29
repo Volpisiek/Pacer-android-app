@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pacer</string>
+    <string name="brand_wordmark">PACER</string>
 
     <string name="tab_timer">Timer</string>
     <string name="tab_tasks">Zadania</string>
@@ -8,8 +9,16 @@
     <string name="tab_settings">Ustawienia</string>
 
     <string name="theme_paper">Paper</string>
+    <string name="theme_paper_subtitle">Jasny papier i terakota</string>
     <string name="theme_analog">Analog</string>
+    <string name="theme_analog_subtitle">Grafit, krem i retro-minutnik</string>
     <string name="theme_dark_oled">Dark OLED</string>
+    <string name="theme_dark_oled_subtitle">Czysta czerń i bursztyn</string>
+
+    <string name="onboarding_title">Wybierz motyw</string>
+    <string name="onboarding_subtitle">Możesz go później zmienić w ustawieniach.</string>
+    <string name="onboarding_start">Zacznij</string>
+    <string name="onboarding_preview_time">25:00</string>
 
     <string name="timer_notification_channel_name">Licznik Pomodoro</string>
     <string name="timer_notification_channel_desc">Powiadomienie o aktywnej sesji skupienia i przerwie</string>
@@ -20,6 +29,7 @@
     <string name="timer_phase_break">Przerwa</string>
     <string name="timer_status_paused">Pauza</string>
 
+    <string name="timer_action_start">Start</string>
     <string name="timer_action_pause">Pauza</string>
     <string name="timer_action_resume">Wznów</string>
     <string name="timer_action_reset">Reset</string>
@@ -28,4 +38,63 @@
     <string name="timer_completed_focus_body">Czas na krótką przerwę.</string>
     <string name="timer_completed_break_title">Przerwa zakończona</string>
     <string name="timer_completed_break_body">Gotowy na kolejną sesję skupienia?</string>
+
+    <string name="timer_preset_custom">Własny</string>
+    <string name="timer_custom_dialog_title">Własny czas</string>
+    <string name="timer_custom_focus_label">Skupienie (min)</string>
+    <string name="timer_custom_break_label">Przerwa (min)</string>
+    <string name="timer_custom_save">Zapisz</string>
+    <string name="timer_custom_cancel">Anuluj</string>
+    <string name="timer_custom_validation_hint">Skupienie: 1–180 min, przerwa: 1–60 min.</string>
+    <string name="timer_today_summary">Dziś: %1$d min • %2$d sesji</string>
+    <string name="timer_cycle_session">Sesja #%1$d</string>
+    <string name="timer_ready_hint">Gotowy do pracy</string>
+    <string name="timer_break_ready_hint">Czas na odpoczynek</string>
+
+    <string name="tasks_section_label">ZADANIA</string>
+    <string name="tasks_title">Lista zadań</string>
+    <string name="tasks_input_placeholder">Nowe zadanie…</string>
+    <string name="tasks_add_button">Dodaj</string>
+    <string name="tasks_due_none">Bez terminu</string>
+    <string name="tasks_due_today">Dziś</string>
+    <string name="tasks_due_tomorrow">Jutro</string>
+    <string name="tasks_due_pick">Kalendarz</string>
+    <string name="tasks_due_clear">Usuń termin</string>
+    <string name="tasks_empty_title">Brak zadań</string>
+    <string name="tasks_empty_subtitle">Dodaj krótkie zadanie i opcjonalny termin, aby odhaczyć je jednym kliknięciem.</string>
+    <string name="tasks_completed_section">Ukończone (%1$d)</string>
+    <string name="tasks_delete_cd">Usuń zadanie</string>
+    <string name="tasks_date_picker_confirm">Wybierz</string>
+    <string name="tasks_date_picker_cancel">Anuluj</string>
+
+    <string name="stats_section_label">STATYSTYKI</string>
+    <string name="stats_title">Twój postęp</string>
+    <string name="stats_today_minutes">Minuty dziś</string>
+    <string name="stats_today_sessions">Sesje dziś</string>
+    <string name="stats_active_days_12w">Aktywne dni</string>
+    <string name="stats_grid_title">Aktywność — 12 tygodni</string>
+    <string name="stats_grid_subtitle">Kliknij dzień, aby zobaczyć podsumowanie.</string>
+    <string name="stats_day_detail">%1$s — %2$d min • %3$d sesji</string>
+    <string name="stats_day_empty">%1$s — brak ukończonych sesji</string>
+    <string name="stats_recent_title">Ostatnie sesje</string>
+    <string name="stats_recent_empty">Ukończ pierwszą sesję skupienia, aby zobaczyć historię.</string>
+    <string name="stats_minutes_short">%1$d min</string>
+    <string name="stats_weekday_mon">Pn</string>
+    <string name="stats_weekday_wed">Śr</string>
+    <string name="stats_weekday_fri">Pt</string>
+
+    <string name="settings_section_label">USTAWIENIA</string>
+    <string name="settings_theme_title">Motyw aplikacji</string>
+    <string name="settings_feedback_title">Powiadomienie na koniec sesji</string>
+    <string name="settings_sound_title">Delikatny gong</string>
+    <string name="settings_sound_subtitle">Krótki dźwięk po zakończeniu skupienia lub przerwy</string>
+    <string name="settings_vibration_title">Wibracja</string>
+    <string name="settings_vibration_subtitle">Subtelny podwójny puls</string>
+    <string name="settings_test_feedback">Testuj powiadomienie</string>
+    <string name="settings_offline_footer">100% offline • Wszystkie dane pozostają na tym urządzeniu.</string>
+
+    <string name="widget_description">Lista zadań na dziś i dzienny progres nauki Pacer.</string>
+    <string name="widget_today_progress">Dziś: %1$d min • %2$d sesji</string>
+    <string name="widget_tasks_header">Na dziś</string>
+    <string name="widget_no_tasks">Brak zaplanowanych zadań na dziś.</string>
 </resources>

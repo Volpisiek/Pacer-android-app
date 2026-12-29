@@ -8,6 +8,7 @@ import com.pacer.app.data.repository.OfflineSessionRepository
 import com.pacer.app.data.repository.OfflineTaskRepository
 import com.pacer.app.data.repository.SessionRepository
 import com.pacer.app.data.repository.TaskRepository
+import com.pacer.app.service.CompletionFeedback
 import com.pacer.app.service.PomodoroTimerController
 import com.pacer.app.service.SessionCompletionFeedback
 
@@ -15,6 +16,7 @@ interface AppContainer {
     val preferencesRepository: PreferencesRepository
     val taskRepository: TaskRepository
     val sessionRepository: SessionRepository
+    val completionFeedback: CompletionFeedback
     val timerController: PomodoroTimerController
 }
 
@@ -37,12 +39,16 @@ class DefaultAppContainer(context: Context) : AppContainer {
         OfflineSessionRepository(database.pomodoroSessionDao())
     }
 
+    override val completionFeedback: CompletionFeedback by lazy {
+        SessionCompletionFeedback(appContext)
+    }
+
     override val timerController: PomodoroTimerController by lazy {
         PomodoroTimerController(
             context = appContext,
             preferencesRepository = preferencesRepository,
             sessionRepository = sessionRepository,
-            completionFeedback = SessionCompletionFeedback(appContext)
+            completionFeedback = completionFeedback
         )
     }
 }

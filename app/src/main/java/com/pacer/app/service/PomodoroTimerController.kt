@@ -5,6 +5,7 @@ import android.os.SystemClock
 import com.pacer.app.data.preferences.PreferencesRepository
 import com.pacer.app.data.preferences.UserPreferences
 import com.pacer.app.data.repository.SessionRepository
+import com.pacer.app.widget.PacerWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -112,6 +113,7 @@ class PomodoroTimerController(
                     focusMinutesTarget = event.preset.focusMinutes,
                     breakMinutesTarget = event.preset.breakMinutes
                 )
+                PacerWidgetUpdater.refreshAll(appContext)
             }
         }
 
