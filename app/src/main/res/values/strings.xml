@@ -13,4 +13,19 @@
 
     <string name="timer_notification_channel_name">Licznik Pomodoro</string>
     <string name="timer_notification_channel_desc">Powiadomienie o aktywnej sesji skupienia i przerwie</string>
+    <string name="timer_completion_channel_name">Koniec sesji</string>
+    <string name="timer_completion_channel_desc">Informacja o zakończeniu sesji skupienia lub przerwy</string>
+
+    <string name="timer_phase_focus">Skupienie</string>
+    <string name="timer_phase_break">Przerwa</string>
+    <string name="timer_status_paused">Pauza</string>
+
+    <string name="timer_action_pause">Pauza</string>
+    <string name="timer_action_resume">Wznów</string>
+    <string name="timer_action_reset">Reset</string>
+
+    <string name="timer_completed_focus_title">Sesja zakończona</string>
+    <string name="timer_completed_focus_body">Czas na krótką przerwę.</string>
+    <string name="timer_completed_break_title">Przerwa zakończona</string>
+    <string name="timer_completed_break_body">Gotowy na kolejną sesję skupienia?</string>
 </resources>
