@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -86,7 +87,8 @@ fun PacerRoot(
     installedVersionName: String = "0.1.0",
     availableUpdate: AppUpdateInfo? = null,
     onDownloadUpdate: (String) -> Unit = {},
-    onDismissUpdate: () -> Unit = {}
+    onDismissUpdate: () -> Unit = {},
+    availablePhonkClips: Int = 0
 ) {
     if (!preferences.onboardingCompleted) {
         OnboardingThemeScreen(
@@ -120,7 +122,8 @@ fun PacerRoot(
             installedVersionName = installedVersionName,
             availableUpdate = availableUpdate,
             onDownloadUpdate = onDownloadUpdate,
-            onDismissUpdate = onDismissUpdate
+            onDismissUpdate = onDismissUpdate,
+            availablePhonkClips = availablePhonkClips
         )
     }
 }
@@ -221,7 +224,8 @@ private fun MainShell(
     installedVersionName: String = "0.1.0",
     availableUpdate: AppUpdateInfo? = null,
     onDownloadUpdate: (String) -> Unit = {},
-    onDismissUpdate: () -> Unit = {}
+    onDismissUpdate: () -> Unit = {},
+    availablePhonkClips: Int = 0
 ) {
     val colors = PacerTheme.colors
     var currentTab by rememberSaveable { mutableStateOf(PacerTab.TIMER) }
@@ -244,16 +248,18 @@ private fun MainShell(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         PacerTab.entries.forEach { tab ->
                             val isSelected = tab == currentTab
                             Box(
                                 modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
                                     .clip(RoundedCornerShape(PacerTheme.tokens.cornerRadius))
                                     .clickable { currentTab = tab }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    .padding(horizontal = 4.dp, vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -338,7 +344,8 @@ private fun MainShell(
                             onStopFeedback = onStopFeedback,
                             installedVersionName = installedVersionName,
                             availableUpdate = availableUpdate,
-                            onDownloadUpdate = onDownloadUpdate
+                            onDownloadUpdate = onDownloadUpdate,
+                            availablePhonkClips = availablePhonkClips
                         )
                     }
                 }

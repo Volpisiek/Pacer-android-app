@@ -51,7 +51,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     installedVersionName: String = "0.1.0",
     availableUpdate: AppUpdateInfo? = null,
-    onDownloadUpdate: (String) -> Unit = {}
+    onDownloadUpdate: (String) -> Unit = {},
+    availablePhonkClips: Int = 0
 ) {
     val colors = PacerTheme.colors
     val typography = PacerTheme.typography
@@ -155,6 +156,7 @@ fun SettingsScreen(
                     SoundModeOptionRow(
                         mode = mode,
                         selected = mode == preferences.completionSoundMode,
+                        availablePhonkClips = availablePhonkClips,
                         onClick = { onSetCompletionSoundMode(mode) }
                     )
                     if (index < CompletionSoundMode.entries.lastIndex) {
@@ -222,6 +224,7 @@ fun SettingsScreen(
 private fun SoundModeOptionRow(
     mode: CompletionSoundMode,
     selected: Boolean,
+    availablePhonkClips: Int,
     onClick: () -> Unit
 ) {
     val colors = PacerTheme.colors
@@ -233,11 +236,15 @@ private fun SoundModeOptionRow(
         CompletionSoundMode.VIBRATION_ONLY -> R.string.settings_sound_mode_vibration
         CompletionSoundMode.SILENT -> R.string.settings_sound_mode_silent
     }
-    val subtitleRes = when (mode) {
-        CompletionSoundMode.GONG -> R.string.settings_sound_mode_gong_subtitle
-        CompletionSoundMode.PHONK_MEME -> R.string.settings_sound_mode_phonk_subtitle
-        CompletionSoundMode.VIBRATION_ONLY -> R.string.settings_sound_mode_vibration_subtitle
-        CompletionSoundMode.SILENT -> R.string.settings_sound_mode_silent_subtitle
+    val subtitleText = when (mode) {
+        CompletionSoundMode.GONG -> stringResource(R.string.settings_sound_mode_gong_subtitle)
+        CompletionSoundMode.PHONK_MEME -> stringResource(
+            R.string.settings_sound_mode_phonk_status,
+            availablePhonkClips,
+            6
+        )
+        CompletionSoundMode.VIBRATION_ONLY -> stringResource(R.string.settings_sound_mode_vibration_subtitle)
+        CompletionSoundMode.SILENT -> stringResource(R.string.settings_sound_mode_silent_subtitle)
     }
 
     Surface(
@@ -269,7 +276,7 @@ private fun SoundModeOptionRow(
                     color = if (selected) colors.accent else colors.textPrimary
                 )
                 Text(
-                    text = stringResource(subtitleRes),
+                    text = subtitleText,
                     style = PacerTheme.typography.caption,
                     color = colors.textSecondary
                 )
@@ -294,7 +301,10 @@ private fun ToggleSettingRow(
     val typography = PacerTheme.typography
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {

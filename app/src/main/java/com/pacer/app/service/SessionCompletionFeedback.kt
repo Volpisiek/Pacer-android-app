@@ -25,6 +25,8 @@ interface CompletionFeedback {
     )
 
     fun stopPlayback()
+
+    fun countAvailablePhonkRawClips(): Int = 0
 }
 
 class SessionCompletionFeedback(context: Context) : CompletionFeedback {
@@ -95,6 +97,11 @@ class SessionCompletionFeedback(context: Context) : CompletionFeedback {
             runCatching { player.release() }
         }
     }
+
+    override fun countAvailablePhonkRawClips(): Int =
+        PHONK_RAW_SLOTS.count { name ->
+            appContext.resources.getIdentifier(name, "raw", appContext.packageName) != 0
+        }
 
     private fun playPhonkDrop(generation: Long) {
         if (playbackGeneration.get() != generation) return
@@ -183,10 +190,14 @@ class SessionCompletionFeedback(context: Context) : CompletionFeedback {
         if (playbackGeneration.get() != generation) return
 
         runCatching {
-            val byteSize = samples.size * Short.SIZE_BYTES
+            val minBufferBytes = AudioTrack.getMinBufferSize(
+                SAMPLE_RATE_HZ,
+                AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT
+            ).coerceAtLeast(MIN_STREAM_BUFFER_BYTES)
             val attributes = AudioAttributes.Builder()
-                .setUsage(usage)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
             val format = AudioFormat.Builder()
                 .setSampleRate(SAMPLE_RATE_HZ)
@@ -197,9 +208,14 @@ class SessionCompletionFeedback(context: Context) : CompletionFeedback {
             val track = AudioTrack.Builder()
                 .setAudioAttributes(attributes)
                 .setAudioFormat(format)
-                .setBufferSizeInBytes(byteSize)
-                .setTransferMode(AudioTrack.MODE_STATIC)
+                .setBufferSizeInBytes(minBufferBytes)
+                .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
+
+            if (track.state != AudioTrack.STATE_INITIALIZED) {
+                runCatching { track.release() }
+                return
+            }
 
             if (playbackGeneration.get() != generation) {
                 runCatching { track.release() }
@@ -208,13 +224,26 @@ class SessionCompletionFeedback(context: Context) : CompletionFeedback {
 
             activeTrack = track
             try {
-                track.write(samples, 0, samples.size)
                 track.play()
-
                 val startedAt = System.currentTimeMillis()
+                var offset = 0
                 while (
+                    offset < samples.size &&
                     playbackGeneration.get() == generation &&
                     System.currentTimeMillis() - startedAt < maxDurationMs
+                ) {
+                    val chunkSize = minOf(STREAM_CHUNK_SAMPLES, samples.size - offset)
+                    val written = track.write(samples, offset, chunkSize)
+                    if (written <= 0) break
+                    offset += written
+                }
+
+                // Allow buffered tail to finish playing cleanly
+                while (
+                    playbackGeneration.get() == generation &&
+                    System.currentTimeMillis() - startedAt < maxDurationMs &&
+                    track.playState == AudioTrack.PLAYSTATE_PLAYING &&
+                    offset >= samples.size
                 ) {
                     Thread.sleep(POLL_INTERVAL_MS)
                 }
@@ -324,6 +353,8 @@ class SessionCompletionFeedback(context: Context) : CompletionFeedback {
         )
 
         private const val SAMPLE_RATE_HZ = 44_100
+        private const val MIN_STREAM_BUFFER_BYTES = 8_192
+        private const val STREAM_CHUNK_SAMPLES = 4_096
         private const val GONG_DURATION_SECONDS = 1.5
         private const val GONG_ATTACK_SECONDS = 0.015
         private const val GONG_MASTER_GAIN = 0.42

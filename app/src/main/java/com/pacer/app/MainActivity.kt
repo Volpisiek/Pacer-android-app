@@ -42,6 +42,9 @@ class MainActivity : ComponentActivity() {
             val installedVersion = remember {
                 updateChecker.getInstalledVersion(applicationContext)
             }
+            val availablePhonkClips = remember {
+                completionFeedback.countAvailablePhonkRawClips()
+            }
             var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
             var isUpdateDismissed by remember { mutableStateOf(false) }
 
@@ -136,7 +139,8 @@ class MainActivity : ComponentActivity() {
                     },
                     onDismissUpdate = {
                         isUpdateDismissed = true
-                    }
+                    },
+                    availablePhonkClips = availablePhonkClips
                 )
             }
         }
