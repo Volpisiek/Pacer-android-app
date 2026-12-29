@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pacer.app.R
 import com.pacer.app.data.local.entity.PomodoroSessionEntity
@@ -71,6 +72,7 @@ fun PacerRoot(
     onAddTask: (title: String, dueDateEpochDay: Long?) -> Unit,
     onToggleTask: (taskId: Long, completed: Boolean) -> Unit,
     onDeleteTask: (taskId: Long) -> Unit,
+    onSetAutoStartNextPhase: (Boolean) -> Unit,
     onSetSoundEnabled: (Boolean) -> Unit,
     onSetVibrationEnabled: (Boolean) -> Unit,
     onTestFeedback: () -> Unit
@@ -98,6 +100,7 @@ fun PacerRoot(
             onAddTask = onAddTask,
             onToggleTask = onToggleTask,
             onDeleteTask = onDeleteTask,
+            onSetAutoStartNextPhase = onSetAutoStartNextPhase,
             onSetSoundEnabled = onSetSoundEnabled,
             onSetVibrationEnabled = onSetVibrationEnabled,
             onTestFeedback = onTestFeedback
@@ -192,89 +195,168 @@ private fun MainShell(
     onAddTask: (title: String, dueDateEpochDay: Long?) -> Unit,
     onToggleTask: (taskId: Long, completed: Boolean) -> Unit,
     onDeleteTask: (taskId: Long) -> Unit,
+    onSetAutoStartNextPhase: (Boolean) -> Unit,
     onSetSoundEnabled: (Boolean) -> Unit,
     onSetVibrationEnabled: (Boolean) -> Unit,
     onTestFeedback: () -> Unit
 ) {
     val colors = PacerTheme.colors
     var currentTab by rememberSaveable { mutableStateOf(PacerTab.TIMER) }
+    var isFullScreenTimer by rememberSaveable { mutableStateOf(false) }
+    val showFullScreenTimer = currentTab == PacerTab.TIMER && isFullScreenTimer
 
     Scaffold(
         containerColor = colors.background,
         bottomBar = {
-            Column(
-                modifier = Modifier
-                    .background(colors.background)
-                    .navigationBarsPadding()
-            ) {
-                HorizontalDivider(
-                    thickness = PacerTheme.tokens.borderWidth,
-                    color = colors.border
-                )
-                Row(
+            if (!showFullScreenTimer) {
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                        .background(colors.background)
+                        .navigationBarsPadding()
                 ) {
-                    PacerTab.entries.forEach { tab ->
-                        val isSelected = tab == currentTab
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(PacerTheme.tokens.cornerRadius))
-                                .clickable { currentTab = tab }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(tab.labelRes),
-                                style = PacerTheme.typography.caption,
-                                color = if (isSelected) colors.accent else colors.textSecondary
-                            )
+                    HorizontalDivider(
+                        thickness = PacerTheme.tokens.borderWidth,
+                        color = colors.border
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        PacerTab.entries.forEach { tab ->
+                            val isSelected = tab == currentTab
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(PacerTheme.tokens.cornerRadius))
+                                    .clickable { currentTab = tab }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(tab.labelRes),
+                                    style = PacerTheme.typography.caption,
+                                    color = if (isSelected) colors.accent else colors.textSecondary
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 24.dp, vertical = 20.dp)
-        ) {
-            when (currentTab) {
-                PacerTab.TIMER -> TimerScreen(
-                    timerState = timerState,
-                    todaySummary = todaySummary,
-                    onStartOrResume = onStartOrResumeTimer,
-                    onPause = onPauseTimer,
-                    onReset = onResetTimer,
-                    onSwitchPhase = onSwitchPhase,
-                    onSelectPreset = onSelectPreset
-                )
+        if (showFullScreenTimer) {
+            TimerScreen(
+                timerState = timerState,
+                todaySummary = todaySummary,
+                onStartOrResume = onStartOrResumeTimer,
+                onPause = onPauseTimer,
+                onReset = onResetTimer,
+                onSwitchPhase = onSwitchPhase,
+                onSelectPreset = onSelectPreset,
+                isFullScreen = true,
+                onEnterFullScreen = { isFullScreenTimer = true },
+                onExitFullScreen = { isFullScreenTimer = false }
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 24.dp, vertical = 20.dp)
+            ) {
+                when (currentTab) {
+                    PacerTab.TIMER -> TimerScreen(
+                        timerState = timerState,
+                        todaySummary = todaySummary,
+                        onStartOrResume = onStartOrResumeTimer,
+                        onPause = onPauseTimer,
+                        onReset = onResetTimer,
+                        onSwitchPhase = onSwitchPhase,
+                        onSelectPreset = onSelectPreset,
+                        isFullScreen = false,
+                        onEnterFullScreen = { isFullScreenTimer = true },
+                        onExitFullScreen = { isFullScreenTimer = false }
+                    )
 
-                PacerTab.TASKS -> TasksScreen(
-                    tasks = tasks,
-                    onAddTask = onAddTask,
-                    onToggleTask = onToggleTask,
-                    onDeleteTask = onDeleteTask
-                )
+                    PacerTab.TASKS -> TasksScreen(
+                        tasks = tasks,
+                        onAddTask = onAddTask,
+                        onToggleTask = onToggleTask,
+                        onDeleteTask = onDeleteTask
+                    )
 
-                PacerTab.STATS -> StatsScreen(
-                    todaySummary = todaySummary,
-                    activityRange = activityRange,
-                    recentSessions = recentSessions
-                )
+                    PacerTab.STATS -> StatsScreen(
+                        todaySummary = todaySummary,
+                        activityRange = activityRange,
+                        recentSessions = recentSessions
+                    )
 
-                PacerTab.SETTINGS -> SettingsScreen(
-                    preferences = preferences,
-                    onSelectTheme = onSelectTheme,
-                    onSetSoundEnabled = onSetSoundEnabled,
-                    onSetVibrationEnabled = onSetVibrationEnabled,
-                    onTestFeedback = onTestFeedback
-                )
+                    PacerTab.SETTINGS -> SettingsScreen(
+                        preferences = preferences,
+                        onSelectTheme = onSelectTheme,
+                        onSetAutoStartNextPhase = onSetAutoStartNextPhase,
+                        onSetSoundEnabled = onSetSoundEnabled,
+                        onSetVibrationEnabled = onSetVibrationEnabled,
+                        onTestFeedback = onTestFeedback
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun OnboardingPreviewContent(theme: AppTheme) {
+    PacerTheme(theme = theme) {
+        OnboardingThemeScreen(
+            selectedTheme = theme,
+            onSelectTheme = {},
+            onContinue = {}
+        )
+    }
+}
+
+@Preview(name = "Onboarding — Paper", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun OnboardingPaperPreview() = OnboardingPreviewContent(AppTheme.PAPER)
+
+@Preview(name = "Onboarding — Analog", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun OnboardingAnalogPreview() = OnboardingPreviewContent(AppTheme.ANALOG)
+
+@Preview(name = "Onboarding — Dark OLED", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun OnboardingDarkOledPreview() = OnboardingPreviewContent(AppTheme.DARK_OLED)
+
+@Preview(name = "Main Shell — Paper", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun PacerRootMainPaperPreview() {
+    PacerTheme(theme = AppTheme.PAPER) {
+        PacerRoot(
+            preferences = UserPreferences(
+                selectedTheme = AppTheme.PAPER,
+                onboardingCompleted = true
+            ),
+            timerState = PomodoroTimerState(),
+            tasks = emptyList(),
+            todaySummary = DailyActivitySummary(dateEpochDay = 0L, totalMinutes = 50, sessionCount = 2),
+            activityRange = emptyList(),
+            recentSessions = emptyList(),
+            onSelectTheme = {},
+            onCompleteOnboarding = {},
+            onStartOrResumeTimer = {},
+            onPauseTimer = {},
+            onResetTimer = {},
+            onSwitchPhase = {},
+            onSelectPreset = { _, _ -> },
+            onAddTask = { _, _ -> },
+            onToggleTask = { _, _ -> },
+            onDeleteTask = {},
+            onSetAutoStartNextPhase = {},
+            onSetSoundEnabled = {},
+            onSetVibrationEnabled = {},
+            onTestFeedback = {}
+        )
     }
 }

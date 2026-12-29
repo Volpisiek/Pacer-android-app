@@ -86,11 +86,16 @@ class PomodoroTimerController(
 
         tickerJob = scope.launch {
             while (isActive && engine.state.status == TimerStatus.RUNNING) {
-                val (updated, event) = engine.tick()
+                val (updated, event) = engine.tick(
+                    autoStartNextPhase = latestPreferences.autoStartNextPhase
+                )
                 _state.value = updated
                 if (event != null) {
-                    handleCompletion(event)
-                    break
+                    val autoStartedNext = updated.status == TimerStatus.RUNNING
+                    handleCompletion(event, autoStartedNextPhase = autoStartedNext)
+                    if (!autoStartedNext) {
+                        break
+                    }
                 }
                 delay(TICK_INTERVAL_MS)
             }
@@ -102,8 +107,13 @@ class PomodoroTimerController(
         tickerJob = null
     }
 
-    private fun handleCompletion(event: SessionCompletionEvent) {
-        stopTicker()
+    private fun handleCompletion(
+        event: SessionCompletionEvent,
+        autoStartedNextPhase: Boolean
+    ) {
+        if (!autoStartedNextPhase) {
+            stopTicker()
+        }
 
         val creditedMinutes = event.creditedFocusMinutes
         if (creditedMinutes != null) {

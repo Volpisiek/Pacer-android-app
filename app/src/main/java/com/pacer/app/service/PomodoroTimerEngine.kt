@@ -98,7 +98,7 @@ class PomodoroTimerEngine(
         return state
     }
 
-    fun tick(): Pair<PomodoroTimerState, SessionCompletionEvent?> {
+    fun tick(autoStartNextPhase: Boolean = false): Pair<PomodoroTimerState, SessionCompletionEvent?> {
         if (state.status != TimerStatus.RUNNING) {
             return state to null
         }
@@ -109,7 +109,7 @@ class PomodoroTimerEngine(
             return state to null
         }
 
-        endTimeMillis = null
+        val now = clockMillis()
         return if (state.phase == TimerPhase.FOCUS) {
             val event = SessionCompletionEvent(
                 completedPhase = TimerPhase.FOCUS,
@@ -117,9 +117,10 @@ class PomodoroTimerEngine(
                 preset = state.preset
             )
             val breakDuration = phaseDurationMillis(TimerPhase.BREAK, state.preset)
+            endTimeMillis = if (autoStartNextPhase) now + breakDuration else null
             state = state.copy(
                 phase = TimerPhase.BREAK,
-                status = TimerStatus.IDLE,
+                status = if (autoStartNextPhase) TimerStatus.RUNNING else TimerStatus.IDLE,
                 totalMillis = breakDuration,
                 remainingMillis = breakDuration,
                 completedFocusInCycle = state.completedFocusInCycle + 1,
@@ -134,9 +135,10 @@ class PomodoroTimerEngine(
             )
             val focusDuration = phaseDurationMillis(TimerPhase.FOCUS, state.preset)
             activeSessionFocusMinutes = state.preset.focusMinutes
+            endTimeMillis = if (autoStartNextPhase) now + focusDuration else null
             state = state.copy(
                 phase = TimerPhase.FOCUS,
-                status = TimerStatus.IDLE,
+                status = if (autoStartNextPhase) TimerStatus.RUNNING else TimerStatus.IDLE,
                 totalMillis = focusDuration,
                 remainingMillis = focusDuration,
                 lastCompletedPhase = TimerPhase.BREAK

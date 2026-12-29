@@ -1,0 +1,75 @@
+name: Build and Release Pacer APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Run unit tests and build debug APK
+        run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
+
+      - name: Rename APK to Pacer.apk
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Pacer.apk
+          ls -lh dist/Pacer.apk
+
+      - name: Upload Pacer.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pacer-APK
+          path: dist/Pacer.apk
+
+      - name: Create or update latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest HEAD
+          git push origin refs/tags/latest --force
+
+          if gh release view latest > /dev/null 2>&1; then
+            gh release upload latest dist/Pacer.apk --clobber
+            gh release edit latest --latest --title "Pacer (latest)" --notes "Automatycznie zbudowany plik Pacer.apk z commita \`${GITHUB_SHA::7}\` (debug build, bez wymaganego keystore)."
+          else
+            gh release create latest dist/Pacer.apk \
+              --latest \
+              --title "Pacer (latest)" \
+              --notes "Automatycznie zbudowany plik Pacer.apk z commita \`${GITHUB_SHA::7}\` (debug build, bez wymaganego keystore)."
+          fi

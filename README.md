@@ -1,6 +1,12 @@
+<img src="docs/icon.svg" alt="Pacer icon" width="64" />
+
 # Pacer — Minimalist Pomodoro & Task App (Android)
 
 Natywna, szybka i w 100% offline aplikacja Pomodoro na Androida z listą zadań w stylu Todoist-lite, dziennymi statystykami nauki oraz widgetami na ekran główny.
+
+## Pobieranie (Android)
+- Bezpośredni plik APK (najnowszy build z GitHub Actions):
+  **[Pobierz Pacer.apk](https://github.com/Volpisiek/Pacer-android-app/releases/latest/download/Pacer.apk)**
 
 ## Cele i zasady projektu (dla AI / developerów)
 - **Zero „AI slop” UI:** bez gradientów, neonów, glassmorphismu, zbędnych animacji i przeładowanych kart. Czysty, spokojny design nastawiony na skupienie.

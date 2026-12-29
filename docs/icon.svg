@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108" role="img" aria-label="Pacer icon">
+  <rect x="2" y="2" width="104" height="104" rx="22" fill="#F7F5F0" stroke="#D8D3C7" stroke-width="1.5" />
+  <path fill="#C05621" d="M54,54 L66.5,75.65 A25,25 0 1,1 54,29 Z" />
+  <path fill="none" stroke="#1F1F1F" stroke-width="2" stroke-linecap="butt" d="M54,30 A24,24 0 0,1 66,74.78" />
+</svg>

@@ -37,3 +37,6 @@ release/
 # Memory dumps and logs
 *.hprof
 *.log
+
+# Temporary local visual preview
+preview/

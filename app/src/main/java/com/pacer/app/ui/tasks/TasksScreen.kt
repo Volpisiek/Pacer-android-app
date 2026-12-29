@@ -1,6 +1,7 @@
 package com.pacer.app.ui.tasks
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,9 +41,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pacer.app.R
 import com.pacer.app.data.local.entity.TaskEntity
+import com.pacer.app.data.model.AppTheme
 import com.pacer.app.ui.components.PacerCard
 import com.pacer.app.ui.components.PacerCheckboxBox
 import com.pacer.app.ui.components.PacerPrimaryButton
@@ -382,3 +385,69 @@ private fun TaskRow(
         }
     }
 }
+
+private fun previewTasks(): List<TaskEntity> {
+    val today = LocalDate.now().toEpochDay()
+    return listOf(
+        TaskEntity(
+            id = 1L,
+            title = "Powtórzyć notatki z wykładu",
+            dueDateEpochDay = today - 1L,
+            isCompleted = false,
+            createdAtMillis = 1L
+        ),
+        TaskEntity(
+            id = 2L,
+            title = "Napisać konspekt prezentacji",
+            dueDateEpochDay = today,
+            isCompleted = false,
+            createdAtMillis = 2L
+        ),
+        TaskEntity(
+            id = 3L,
+            title = "Przeczytać 20 stron książki",
+            dueDateEpochDay = today + 1L,
+            isCompleted = false,
+            createdAtMillis = 3L
+        ),
+        TaskEntity(
+            id = 4L,
+            title = "Uporządkować biurko",
+            dueDateEpochDay = today,
+            isCompleted = true,
+            createdAtMillis = 4L,
+            completedAtMillis = 5L
+        )
+    )
+}
+
+@Composable
+private fun TasksPreviewContent(theme: AppTheme) {
+    PacerTheme(theme = theme) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PacerTheme.colors.background)
+                .padding(horizontal = 24.dp, vertical = 20.dp)
+        ) {
+            TasksScreen(
+                tasks = previewTasks(),
+                onAddTask = { _, _ -> },
+                onToggleTask = { _, _ -> },
+                onDeleteTask = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "Tasks — Paper", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun TasksScreenPaperPreview() = TasksPreviewContent(AppTheme.PAPER)
+
+@Preview(name = "Tasks — Analog", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun TasksScreenAnalogPreview() = TasksPreviewContent(AppTheme.ANALOG)
+
+@Preview(name = "Tasks — Dark OLED", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun TasksScreenDarkOledPreview() = TasksPreviewContent(AppTheme.DARK_OLED)

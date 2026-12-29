@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -34,12 +36,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.pacer.app.R
 import com.pacer.app.data.local.model.DailyActivitySummary
+import com.pacer.app.data.model.AppTheme
 import com.pacer.app.data.model.PomodoroPresets
 import com.pacer.app.service.PomodoroTimerState
 import com.pacer.app.service.TimerPhase
@@ -57,33 +63,57 @@ fun TimerScreen(
     onReset: () -> Unit,
     onSwitchPhase: (TimerPhase) -> Unit,
     onSelectPreset: (focusMinutes: Int, breakMinutes: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isFullScreen: Boolean = false,
+    onEnterFullScreen: () -> Unit = {},
+    onExitFullScreen: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val isInspectionMode = LocalInspectionMode.current
     val colors = PacerTheme.colors
     val typography = PacerTheme.typography
     val tokens = PacerTheme.tokens
 
     var showCustomDialog by remember { mutableStateOf(false) }
 
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) {
+    val startAndEnterFullScreen: () -> Unit = {
+        val wasIdle = timerState.status == TimerStatus.IDLE
         onStartOrResume()
+        if (wasIdle && !isFullScreen) {
+            onEnterFullScreen()
+        }
     }
 
-    val handleStartTap: () -> Unit = {
-        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
+    val handleStartTap: () -> Unit = if (isInspectionMode) {
+        startAndEnterFullScreen
+    } else {
+        rememberNotificationStartHandler(
+            context = context,
+            isIdle = timerState.status == TimerStatus.IDLE,
+            onStartOrResume = startAndEnterFullScreen
+        )
+    }
 
-        if (needsPermission && timerState.status == TimerStatus.IDLE) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            onStartOrResume()
-        }
+    if (isFullScreen) {
+        FullScreenTimerContent(
+            timerState = timerState,
+            onPrimaryAction = {
+                if (timerState.status == TimerStatus.RUNNING) {
+                    onPause()
+                } else {
+                    handleStartTap()
+                }
+            },
+            onFinish = {
+                if (timerState.isActive) {
+                    onReset()
+                }
+                onExitFullScreen()
+            },
+            onExit = onExitFullScreen,
+            modifier = modifier
+        )
+        return
     }
 
     Column(
@@ -213,6 +243,16 @@ fun TimerScreen(
                         modifier = Modifier.weight(0.55f)
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            TextButton(onClick = onEnterFullScreen) {
+                Text(
+                    text = stringResource(R.string.timer_action_fullscreen),
+                    style = typography.caption,
+                    color = colors.textSecondary
+                )
             }
         }
 
@@ -452,3 +492,255 @@ private fun CustomPresetDialog(
         }
     )
 }
+
+@Composable
+private fun rememberNotificationStartHandler(
+    context: android.content.Context,
+    isIdle: Boolean,
+    onStartOrResume: () -> Unit
+): () -> Unit {
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) {
+        onStartOrResume()
+    }
+
+    return {
+        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+
+        if (needsPermission && isIdle) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onStartOrResume()
+        }
+    }
+}
+
+@Composable
+private fun TimerPreviewContent(
+    theme: AppTheme,
+    state: PomodoroTimerState
+) {
+    PacerTheme(theme = theme) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PacerTheme.colors.background)
+                .padding(horizontal = 24.dp, vertical = 20.dp)
+        ) {
+            TimerScreen(
+                timerState = state,
+                todaySummary = DailyActivitySummary(dateEpochDay = 0L, totalMinutes = 50, sessionCount = 2),
+                onStartOrResume = {},
+                onPause = {},
+                onReset = {},
+                onSwitchPhase = {},
+                onSelectPreset = { _, _ -> }
+            )
+        }
+    }
+}
+
+@Preview(name = "Timer — Paper", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun TimerScreenPaperPreview() {
+    TimerPreviewContent(
+        theme = AppTheme.PAPER,
+        state = PomodoroTimerState(
+            phase = TimerPhase.FOCUS,
+            status = TimerStatus.PAUSED,
+            preset = PomodoroPresets.CLASSIC,
+            totalMillis = 25 * 60_000L,
+            remainingMillis = 12 * 60_000L + 45_000L,
+            completedFocusInCycle = 2
+        )
+    )
+}
+
+@Preview(name = "Timer — Analog", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun TimerScreenAnalogPreview() {
+    TimerPreviewContent(
+        theme = AppTheme.ANALOG,
+        state = PomodoroTimerState(
+            phase = TimerPhase.FOCUS,
+            status = TimerStatus.IDLE,
+            preset = PomodoroPresets.CLASSIC,
+            totalMillis = 25 * 60_000L,
+            remainingMillis = 25 * 60_000L,
+            completedFocusInCycle = 0
+        )
+    )
+}
+
+@Composable
+private fun FullScreenTimerContent(
+    timerState: PomodoroTimerState,
+    onPrimaryAction: () -> Unit,
+    onFinish: () -> Unit,
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = PacerTheme.colors
+    val typography = PacerTheme.typography
+
+    val phaseText = if (timerState.phase == TimerPhase.FOCUS) {
+        stringResource(R.string.timer_phase_focus)
+    } else {
+        stringResource(R.string.timer_phase_break)
+    }
+    val statusHint = when {
+        timerState.status == TimerStatus.PAUSED ->
+            stringResource(R.string.timer_status_paused)
+        timerState.status == TimerStatus.RUNNING && timerState.phase == TimerPhase.FOCUS ->
+            stringResource(R.string.timer_phase_focus)
+        timerState.status == TimerStatus.RUNNING ->
+            stringResource(R.string.timer_phase_break)
+        timerState.phase == TimerPhase.FOCUS ->
+            stringResource(R.string.timer_ready_hint)
+        else ->
+            stringResource(R.string.timer_break_ready_hint)
+    }
+    val primaryLabel = when (timerState.status) {
+        TimerStatus.IDLE -> stringResource(R.string.timer_action_start)
+        TimerStatus.RUNNING -> stringResource(R.string.timer_action_pause)
+        TimerStatus.PAUSED -> stringResource(R.string.timer_action_resume)
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .safeDrawingPadding()
+            .padding(horizontal = 28.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = if (timerState.phase == TimerPhase.FOCUS) {
+                    "$phaseText • ${stringResource(R.string.timer_cycle_session, timerState.completedFocusInCycle + 1)}"
+                } else {
+                    phaseText.uppercase()
+                },
+                style = typography.sectionLabel,
+                color = colors.accent
+            )
+
+            Text(
+                text = stringResource(R.string.timer_action_exit_fullscreen),
+                style = typography.bodyNumeric,
+                color = colors.textSecondary,
+                modifier = Modifier
+                    .clickable(onClick = onExit)
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+            )
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = timerState.formattedRemaining,
+                style = typography.timerDisplay.copy(
+                    fontSize = 84.sp,
+                    lineHeight = 92.sp
+                ),
+                color = colors.textPrimary
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(color = colors.surfaceSubtle)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(timerState.progress)
+                        .background(color = colors.accent)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = statusHint,
+                style = typography.caption,
+                color = colors.textSecondary
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            PacerPrimaryButton(
+                text = primaryLabel,
+                onClick = onPrimaryAction,
+                modifier = Modifier.weight(1f)
+            )
+            PacerSecondaryButton(
+                text = if (timerState.isActive) {
+                    stringResource(R.string.timer_action_finish)
+                } else {
+                    stringResource(R.string.timer_action_exit_fullscreen)
+                },
+                onClick = onFinish,
+                modifier = Modifier.weight(0.6f)
+            )
+        }
+    }
+}
+
+@Preview(name = "Timer — Dark OLED", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun TimerScreenDarkOledPreview() {
+    TimerPreviewContent(
+        theme = AppTheme.DARK_OLED,
+        state = PomodoroTimerState(
+            phase = TimerPhase.FOCUS,
+            status = TimerStatus.RUNNING,
+            preset = PomodoroPresets.CLASSIC,
+            totalMillis = 25 * 60_000L,
+            remainingMillis = 18 * 60_000L + 20_000L,
+            completedFocusInCycle = 1
+        )
+    )
+}
+
+@Preview(name = "Timer Full Screen — Dark OLED", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun TimerFullScreenDarkOledPreview() {
+    PacerTheme(theme = AppTheme.DARK_OLED) {
+        TimerScreen(
+            timerState = PomodoroTimerState(
+                phase = TimerPhase.FOCUS,
+                status = TimerStatus.RUNNING,
+                preset = PomodoroPresets.CLASSIC,
+                totalMillis = 25 * 60_000L,
+                remainingMillis = 18 * 60_000L + 20_000L,
+                completedFocusInCycle = 1
+            ),
+            todaySummary = DailyActivitySummary(dateEpochDay = 0L, totalMinutes = 50, sessionCount = 2),
+            onStartOrResume = {},
+            onPause = {},
+            onReset = {},
+            onSwitchPhase = {},
+            onSelectPreset = { _, _ -> },
+            isFullScreen = true
+        )
+    }
+}
+

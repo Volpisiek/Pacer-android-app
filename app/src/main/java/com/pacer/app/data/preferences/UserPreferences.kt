@@ -10,7 +10,8 @@ data class UserPreferences(
     val focusMinutes: Int = PomodoroPresets.CLASSIC.focusMinutes,
     val breakMinutes: Int = PomodoroPresets.CLASSIC.breakMinutes,
     val soundEnabled: Boolean = true,
-    val vibrationEnabled: Boolean = true
+    val vibrationEnabled: Boolean = true,
+    val autoStartNextPhase: Boolean = false
 ) {
     val activePreset: TimerPreset
         get() = TimerPreset(

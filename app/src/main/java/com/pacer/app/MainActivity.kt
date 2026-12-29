@@ -89,6 +89,9 @@ class MainActivity : ComponentActivity() {
                             PacerWidgetUpdater.refreshAll(applicationContext)
                         }
                     },
+                    onSetAutoStartNextPhase = { enabled ->
+                        scope.launch { preferencesRepository.setAutoStartNextPhase(enabled) }
+                    },
                     onSetSoundEnabled = { enabled ->
                         scope.launch { preferencesRepository.setSoundEnabled(enabled) }
                     },

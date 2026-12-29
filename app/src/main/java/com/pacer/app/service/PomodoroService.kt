@@ -56,7 +56,13 @@ class PomodoroService : Service() {
                     TimerPhase.valueOf(phaseName.orEmpty())
                 }.getOrDefault(TimerPhase.FOCUS)
                 postCompletionNotification(completedPhase)
-                stopForegroundAndSelf()
+                val activeState = timerController.state.value
+                if (activeState.isActive) {
+                    startOrUpdateForeground(activeState)
+                    observeTimerState()
+                } else {
+                    stopForegroundAndSelf()
+                }
                 return START_NOT_STICKY
             }
             ACTION_STOP -> {

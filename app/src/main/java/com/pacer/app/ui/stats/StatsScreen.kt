@@ -28,10 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pacer.app.R
 import com.pacer.app.data.local.entity.PomodoroSessionEntity
 import com.pacer.app.data.local.model.DailyActivitySummary
+import com.pacer.app.data.model.AppTheme
 import com.pacer.app.ui.components.PacerCard
 import com.pacer.app.ui.components.PacerSectionHeader
 import com.pacer.app.ui.theme.PacerTheme
@@ -300,3 +302,59 @@ private fun activityCellColor(
     minutes < 60 -> accent.copy(alpha = 0.68f)
     else -> accent
 }
+
+private fun previewStatsData(todayEpochDay: Long): Pair<List<DailyActivitySummary>, List<PomodoroSessionEntity>> {
+    val activity = listOf(
+        0 to 75, 1 to 50, 3 to 25, 6 to 50, 8 to 20, 10 to 75, 11 to 25,
+        14 to 50, 17 to 100, 19 to 25, 22 to 50, 26 to 25, 31 to 75,
+        35 to 50, 42 to 25, 49 to 50, 56 to 75, 63 to 25, 70 to 50
+    ).map { (daysAgo, minutes) ->
+        DailyActivitySummary(
+            dateEpochDay = todayEpochDay - daysAgo.toLong(),
+            totalMinutes = minutes,
+            sessionCount = (minutes / 25).coerceAtLeast(1)
+        )
+    }
+
+    val now = System.currentTimeMillis()
+    val sessions = listOf(
+        PomodoroSessionEntity(1L, todayEpochDay, now - 15 * 60_000L, 25, 25, 5),
+        PomodoroSessionEntity(2L, todayEpochDay, now - 60 * 60_000L, 50, 50, 10),
+        PomodoroSessionEntity(3L, todayEpochDay - 1L, now - 24 * 60 * 60_000L, 25, 25, 5)
+    )
+    return activity to sessions
+}
+
+@Composable
+private fun StatsPreviewContent(theme: AppTheme) {
+    val today = LocalDate.now().toEpochDay()
+    val (activity, sessions) = remember(today) { previewStatsData(today) }
+
+    PacerTheme(theme = theme) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PacerTheme.colors.background)
+                .padding(horizontal = 24.dp, vertical = 20.dp)
+        ) {
+            StatsScreen(
+                todaySummary = DailyActivitySummary(today, totalMinutes = 75, sessionCount = 3),
+                activityRange = activity,
+                recentSessions = sessions,
+                todayEpochDay = today
+            )
+        }
+    }
+}
+
+@Preview(name = "Stats — Paper", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun StatsScreenPaperPreview() = StatsPreviewContent(AppTheme.PAPER)
+
+@Preview(name = "Stats — Analog", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun StatsScreenAnalogPreview() = StatsPreviewContent(AppTheme.ANALOG)
+
+@Preview(name = "Stats — Dark OLED", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun StatsScreenDarkOledPreview() = StatsPreviewContent(AppTheme.DARK_OLED)

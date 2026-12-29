@@ -105,4 +105,69 @@ class PomodoroTimerEngineTest {
         assertEquals("00:01", base.copy(remainingMillis = 1L).formattedRemaining)
         assertEquals("00:00", base.copy(remainingMillis = 0L).formattedRemaining)
     }
+
+    @Test
+    fun manualPhaseTransitionSwitchesPhaseAndWaitsInIdle() {
+        val engine = newEngine(PomodoroPresets.CLASSIC)
+        engine.startOrResume()
+
+        nowMillis += 25 * 60_000L
+        val (afterFocus, focusEvent) = engine.tick(autoStartNextPhase = false)
+        assertEquals(TimerPhase.FOCUS, focusEvent?.completedPhase)
+        assertEquals(25, focusEvent?.creditedFocusMinutes)
+        assertEquals(TimerPhase.BREAK, afterFocus.phase)
+        assertEquals(TimerStatus.IDLE, afterFocus.status)
+        assertEquals(5 * 60_000L, afterFocus.remainingMillis)
+
+        // While idle, advancing the clock must not drain break time
+        nowMillis += 10 * 60_000L
+        val (stillIdle, noEvent) = engine.tick(autoStartNextPhase = false)
+        assertNull(noEvent)
+        assertEquals(5 * 60_000L, stillIdle.remainingMillis)
+
+        // Manually start break and complete it back to Focus with preset preserved
+        engine.startOrResume()
+        nowMillis += 5 * 60_000L
+        val (afterBreak, breakEvent) = engine.tick(autoStartNextPhase = false)
+        assertEquals(TimerPhase.BREAK, breakEvent?.completedPhase)
+        assertNull(breakEvent?.creditedFocusMinutes)
+        assertEquals(TimerPhase.FOCUS, afterBreak.phase)
+        assertEquals(TimerStatus.IDLE, afterBreak.status)
+        assertEquals(PomodoroPresets.CLASSIC, afterBreak.preset)
+        assertEquals(25 * 60_000L, afterBreak.remainingMillis)
+    }
+
+    @Test
+    fun autoStartNextPhaseCyclesFocusBreakFocusContinuously() {
+        val engine = newEngine(PomodoroPresets.CLASSIC)
+        engine.startOrResume()
+
+        // Focus completes -> immediately enters running Break
+        nowMillis += 25 * 60_000L
+        val (breakRunning, focusEvent1) = engine.tick(autoStartNextPhase = true)
+        assertEquals(TimerPhase.FOCUS, focusEvent1?.completedPhase)
+        assertEquals(25, focusEvent1?.creditedFocusMinutes)
+        assertEquals(TimerPhase.BREAK, breakRunning.phase)
+        assertEquals(TimerStatus.RUNNING, breakRunning.status)
+        assertEquals(5 * 60_000L, breakRunning.remainingMillis)
+
+        // Break completes -> immediately enters running Focus with same preset
+        nowMillis += 5 * 60_000L
+        val (focusRunning, breakEvent) = engine.tick(autoStartNextPhase = true)
+        assertEquals(TimerPhase.BREAK, breakEvent?.completedPhase)
+        assertNull(breakEvent?.creditedFocusMinutes)
+        assertEquals(TimerPhase.FOCUS, focusRunning.phase)
+        assertEquals(TimerStatus.RUNNING, focusRunning.status)
+        assertEquals(PomodoroPresets.CLASSIC, focusRunning.preset)
+        assertEquals(25 * 60_000L, focusRunning.remainingMillis)
+
+        // Second Focus completes -> credits again and increments cycle counter
+        nowMillis += 25 * 60_000L
+        val (secondBreak, focusEvent2) = engine.tick(autoStartNextPhase = true)
+        assertEquals(TimerPhase.FOCUS, focusEvent2?.completedPhase)
+        assertEquals(25, focusEvent2?.creditedFocusMinutes)
+        assertEquals(TimerPhase.BREAK, secondBreak.phase)
+        assertEquals(TimerStatus.RUNNING, secondBreak.status)
+        assertEquals(2, secondBreak.completedFocusInCycle)
+    }
 }

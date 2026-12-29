@@ -28,6 +28,7 @@ interface PreferencesRepository {
     suspend fun setTimerPreset(focusMinutes: Int, breakMinutes: Int)
     suspend fun setSoundEnabled(enabled: Boolean)
     suspend fun setVibrationEnabled(enabled: Boolean)
+    suspend fun setAutoStartNextPhase(enabled: Boolean)
 }
 
 class PacerPreferencesRepository(
@@ -43,6 +44,7 @@ class PacerPreferencesRepository(
         val BREAK_MINUTES = intPreferencesKey("break_minutes")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
+        val AUTO_START_NEXT_PHASE = booleanPreferencesKey("auto_start_next_phase")
     }
 
     override val preferencesFlow: Flow<UserPreferences> = dataStore.data
@@ -65,7 +67,8 @@ class PacerPreferencesRepository(
                 focusMinutes = focus,
                 breakMinutes = rest,
                 soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
-                vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true
+                vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true,
+                autoStartNextPhase = prefs[Keys.AUTO_START_NEXT_PHASE] ?: false
             )
         }
 
@@ -105,6 +108,12 @@ class PacerPreferencesRepository(
     override suspend fun setVibrationEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[Keys.VIBRATION_ENABLED] = enabled
+        }
+    }
+
+    override suspend fun setAutoStartNextPhase(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[Keys.AUTO_START_NEXT_PHASE] = enabled
         }
     }
 }

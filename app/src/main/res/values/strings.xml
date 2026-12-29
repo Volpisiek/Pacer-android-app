@@ -33,6 +33,9 @@
     <string name="timer_action_pause">Pauza</string>
     <string name="timer_action_resume">Wznów</string>
     <string name="timer_action_reset">Reset</string>
+    <string name="timer_action_finish">Zakończ</string>
+    <string name="timer_action_fullscreen">Pełny ekran</string>
+    <string name="timer_action_exit_fullscreen">Wyjdź</string>
 
     <string name="timer_completed_focus_title">Sesja zakończona</string>
     <string name="timer_completed_focus_body">Czas na krótką przerwę.</string>
@@ -85,6 +88,9 @@
 
     <string name="settings_section_label">USTAWIENIA</string>
     <string name="settings_theme_title">Motyw aplikacji</string>
+    <string name="settings_cycle_title">Cykl Pomodoro</string>
+    <string name="settings_auto_start_title">Automatyczny start kolejnej fazy</string>
+    <string name="settings_auto_start_subtitle">Od razu uruchamia przerwę lub kolejne skupienie po gongu</string>
     <string name="settings_feedback_title">Powiadomienie na koniec sesji</string>
     <string name="settings_sound_title">Delikatny gong</string>
     <string name="settings_sound_subtitle">Krótki dźwięk po zakończeniu skupienia lub przerwy</string>
