@@ -128,7 +128,7 @@ class PomodoroTimerController(
         }
 
         completionFeedback.playCompletionFeedback(
-            soundEnabled = latestPreferences.soundEnabled,
+            mode = latestPreferences.completionSoundMode,
             vibrationEnabled = latestPreferences.vibrationEnabled
         )
 

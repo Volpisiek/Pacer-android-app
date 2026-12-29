@@ -10,7 +10,9 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.CompletionSoundMode
 import com.pacer.app.data.model.PomodoroPresets
+import com.pacer.app.data.model.QuoteAuthorFilter
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -26,9 +28,10 @@ interface PreferencesRepository {
     suspend fun setTheme(theme: AppTheme)
     suspend fun setOnboardingCompleted(completed: Boolean)
     suspend fun setTimerPreset(focusMinutes: Int, breakMinutes: Int)
-    suspend fun setSoundEnabled(enabled: Boolean)
+    suspend fun setCompletionSoundMode(mode: CompletionSoundMode)
     suspend fun setVibrationEnabled(enabled: Boolean)
     suspend fun setAutoStartNextPhase(enabled: Boolean)
+    suspend fun setQuoteAuthorFilter(filter: QuoteAuthorFilter)
 }
 
 class PacerPreferencesRepository(
@@ -43,8 +46,10 @@ class PacerPreferencesRepository(
         val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
         val BREAK_MINUTES = intPreferencesKey("break_minutes")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
+        val COMPLETION_SOUND_MODE = stringPreferencesKey("completion_sound_mode")
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
         val AUTO_START_NEXT_PHASE = booleanPreferencesKey("auto_start_next_phase")
+        val QUOTE_AUTHOR_FILTER = stringPreferencesKey("quote_author_filter")
     }
 
     override val preferencesFlow: Flow<UserPreferences> = dataStore.data
@@ -61,14 +66,25 @@ class PacerPreferencesRepository(
             val rest = (prefs[Keys.BREAK_MINUTES] ?: PomodoroPresets.CLASSIC.breakMinutes)
                 .coerceIn(PomodoroPresets.MIN_BREAK_MINUTES, PomodoroPresets.MAX_BREAK_MINUTES)
 
+            val legacySoundEnabled = prefs[Keys.SOUND_ENABLED]
+            val vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true
+            val resolvedSoundMode = prefs[Keys.COMPLETION_SOUND_MODE]
+                ?.let { CompletionSoundMode.fromStorageKey(it) }
+                ?: when {
+                    legacySoundEnabled == false && vibrationEnabled -> CompletionSoundMode.VIBRATION_ONLY
+                    legacySoundEnabled == false -> CompletionSoundMode.SILENT
+                    else -> CompletionSoundMode.GONG
+                }
+
             UserPreferences(
                 selectedTheme = AppTheme.fromStorageKey(prefs[Keys.SELECTED_THEME]),
                 onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
                 focusMinutes = focus,
                 breakMinutes = rest,
-                soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
-                vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true,
-                autoStartNextPhase = prefs[Keys.AUTO_START_NEXT_PHASE] ?: false
+                completionSoundMode = resolvedSoundMode,
+                vibrationEnabled = vibrationEnabled,
+                autoStartNextPhase = prefs[Keys.AUTO_START_NEXT_PHASE] ?: false,
+                quoteAuthorFilter = QuoteAuthorFilter.fromStorageKey(prefs[Keys.QUOTE_AUTHOR_FILTER])
             )
         }
 
@@ -99,9 +115,9 @@ class PacerPreferencesRepository(
         }
     }
 
-    override suspend fun setSoundEnabled(enabled: Boolean) {
+    override suspend fun setCompletionSoundMode(mode: CompletionSoundMode) {
         dataStore.edit { prefs ->
-            prefs[Keys.SOUND_ENABLED] = enabled
+            prefs[Keys.COMPLETION_SOUND_MODE] = mode.storageKey
         }
     }
 
@@ -114,6 +130,12 @@ class PacerPreferencesRepository(
     override suspend fun setAutoStartNextPhase(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[Keys.AUTO_START_NEXT_PHASE] = enabled
+        }
+    }
+
+    override suspend fun setQuoteAuthorFilter(filter: QuoteAuthorFilter) {
+        dataStore.edit { prefs ->
+            prefs[Keys.QUOTE_AUTHOR_FILTER] = filter.storageKey
         }
     }
 }

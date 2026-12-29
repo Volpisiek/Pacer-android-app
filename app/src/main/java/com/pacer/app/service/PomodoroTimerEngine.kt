@@ -44,7 +44,8 @@ class PomodoroTimerEngine(
                 endTimeMillis = clockMillis() + state.remainingMillis
                 state = state.copy(
                     status = TimerStatus.RUNNING,
-                    lastCompletedPhase = null
+                    lastCompletedPhase = null,
+                    sessionNonce = state.sessionNonce + 1L
                 )
             }
             TimerStatus.PAUSED -> {
@@ -124,7 +125,8 @@ class PomodoroTimerEngine(
                 totalMillis = breakDuration,
                 remainingMillis = breakDuration,
                 completedFocusInCycle = state.completedFocusInCycle + 1,
-                lastCompletedPhase = TimerPhase.FOCUS
+                lastCompletedPhase = TimerPhase.FOCUS,
+                sessionNonce = if (autoStartNextPhase) state.sessionNonce + 1L else state.sessionNonce
             )
             state to event
         } else {
@@ -141,7 +143,8 @@ class PomodoroTimerEngine(
                 status = if (autoStartNextPhase) TimerStatus.RUNNING else TimerStatus.IDLE,
                 totalMillis = focusDuration,
                 remainingMillis = focusDuration,
-                lastCompletedPhase = TimerPhase.BREAK
+                lastCompletedPhase = TimerPhase.BREAK,
+                sessionNonce = if (autoStartNextPhase) state.sessionNonce + 1L else state.sessionNonce
             )
             state to event
         }

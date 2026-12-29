@@ -170,4 +170,25 @@ class PomodoroTimerEngineTest {
         assertEquals(TimerStatus.RUNNING, secondBreak.status)
         assertEquals(2, secondBreak.completedFocusInCycle)
     }
+
+    @Test
+    fun sessionNonceIncrementsOnNewSessionsOnly() {
+        val engine = newEngine(PomodoroPresets.CLASSIC)
+        assertEquals(0L, engine.state.sessionNonce)
+
+        engine.startOrResume()
+        assertEquals(1L, engine.state.sessionNonce)
+
+        // Pause and resume must keep the same session nonce (same quote)
+        nowMillis += 5 * 60_000L
+        engine.pause()
+        engine.startOrResume()
+        assertEquals(1L, engine.state.sessionNonce)
+
+        // Completing focus with autoStartNextPhase starts a new session immediately
+        nowMillis += 20 * 60_000L
+        val (nextPhase, _) = engine.tick(autoStartNextPhase = true)
+        assertEquals(TimerPhase.BREAK, nextPhase.phase)
+        assertEquals(2L, nextPhase.sessionNonce)
+    }
 }

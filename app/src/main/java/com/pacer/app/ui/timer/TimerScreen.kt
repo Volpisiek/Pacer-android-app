@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,7 +49,10 @@ import androidx.core.content.ContextCompat
 import com.pacer.app.R
 import com.pacer.app.data.local.model.DailyActivitySummary
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.PacerQuotes
 import com.pacer.app.data.model.PomodoroPresets
+import com.pacer.app.data.model.Quote
+import com.pacer.app.data.model.QuoteAuthorFilter
 import com.pacer.app.service.PomodoroTimerState
 import com.pacer.app.service.TimerPhase
 import com.pacer.app.service.TimerStatus
@@ -64,6 +70,7 @@ fun TimerScreen(
     onSwitchPhase: (TimerPhase) -> Unit,
     onSelectPreset: (focusMinutes: Int, breakMinutes: Int) -> Unit,
     modifier: Modifier = Modifier,
+    quoteAuthorFilter: QuoteAuthorFilter = QuoteAuthorFilter.BOTH,
     isFullScreen: Boolean = false,
     onEnterFullScreen: () -> Unit = {},
     onExitFullScreen: () -> Unit = {}
@@ -75,6 +82,15 @@ fun TimerScreen(
     val tokens = PacerTheme.tokens
 
     var showCustomDialog by remember { mutableStateOf(false) }
+    var activeQuote by remember { mutableStateOf(PacerQuotes.forFilter(quoteAuthorFilter).first()) }
+
+    LaunchedEffect(timerState.sessionNonce, quoteAuthorFilter) {
+        if (!isInspectionMode) {
+            activeQuote = PacerQuotes.pickRandom(quoteAuthorFilter, exclude = activeQuote)
+        } else {
+            activeQuote = PacerQuotes.forFilter(quoteAuthorFilter).first()
+        }
+    }
 
     val startAndEnterFullScreen: () -> Unit = {
         val wasIdle = timerState.status == TimerStatus.IDLE
@@ -97,6 +113,7 @@ fun TimerScreen(
     if (isFullScreen) {
         FullScreenTimerContent(
             timerState = timerState,
+            activeQuote = activeQuote,
             onPrimaryAction = {
                 if (timerState.status == TimerStatus.RUNNING) {
                     onPause()
@@ -210,6 +227,11 @@ fun TimerScreen(
                         style = typography.caption,
                         color = colors.textSecondary
                     )
+
+                    if (timerState.status == TimerStatus.RUNNING) {
+                        Spacer(modifier = Modifier.height(18.dp))
+                        ActiveSessionQuote(quote = activeQuote)
+                    }
                 }
             }
 
@@ -578,8 +600,41 @@ private fun TimerScreenAnalogPreview() {
 }
 
 @Composable
+private fun ActiveSessionQuote(
+    quote: Quote,
+    modifier: Modifier = Modifier
+) {
+    val colors = PacerTheme.colors
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "“${quote.text}”",
+            style = PacerTheme.typography.caption.copy(
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+                fontStyle = FontStyle.Italic
+            ),
+            color = colors.textSecondary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "— ${quote.author}",
+            style = PacerTheme.typography.caption.copy(fontSize = 11.sp),
+            color = colors.textSecondary.copy(alpha = 0.8f),
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
 private fun FullScreenTimerContent(
     timerState: PomodoroTimerState,
+    activeQuote: Quote,
     onPrimaryAction: () -> Unit,
     onFinish: () -> Unit,
     onExit: () -> Unit,
@@ -680,6 +735,11 @@ private fun FullScreenTimerContent(
                 style = typography.caption,
                 color = colors.textSecondary
             )
+
+            if (timerState.status == TimerStatus.RUNNING) {
+                Spacer(modifier = Modifier.height(28.dp))
+                ActiveSessionQuote(quote = activeQuote)
+            }
         }
 
         Row(

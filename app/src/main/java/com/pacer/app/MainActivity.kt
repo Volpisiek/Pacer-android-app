@@ -92,17 +92,24 @@ class MainActivity : ComponentActivity() {
                     onSetAutoStartNextPhase = { enabled ->
                         scope.launch { preferencesRepository.setAutoStartNextPhase(enabled) }
                     },
-                    onSetSoundEnabled = { enabled ->
-                        scope.launch { preferencesRepository.setSoundEnabled(enabled) }
+                    onSetQuoteAuthorFilter = { filter ->
+                        scope.launch { preferencesRepository.setQuoteAuthorFilter(filter) }
+                    },
+                    onSetCompletionSoundMode = { mode ->
+                        completionFeedback.stopPlayback()
+                        scope.launch { preferencesRepository.setCompletionSoundMode(mode) }
                     },
                     onSetVibrationEnabled = { enabled ->
                         scope.launch { preferencesRepository.setVibrationEnabled(enabled) }
                     },
                     onTestFeedback = {
                         completionFeedback.playCompletionFeedback(
-                            soundEnabled = currentPreferences.soundEnabled,
+                            mode = currentPreferences.completionSoundMode,
                             vibrationEnabled = currentPreferences.vibrationEnabled
                         )
+                    },
+                    onStopFeedback = {
+                        completionFeedback.stopPlayback()
                     }
                 )
             }

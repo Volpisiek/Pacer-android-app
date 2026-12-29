@@ -1,5 +1,6 @@
 package com.pacer.app.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -24,6 +27,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pacer.app.R
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.CompletionSoundMode
+import com.pacer.app.data.model.QuoteAuthorFilter
 import com.pacer.app.data.preferences.UserPreferences
 import com.pacer.app.ui.components.PacerCard
 import com.pacer.app.ui.components.PacerSecondaryButton
@@ -36,9 +41,11 @@ fun SettingsScreen(
     preferences: UserPreferences,
     onSelectTheme: (AppTheme) -> Unit,
     onSetAutoStartNextPhase: (Boolean) -> Unit,
-    onSetSoundEnabled: (Boolean) -> Unit,
+    onSetQuoteAuthorFilter: (QuoteAuthorFilter) -> Unit,
+    onSetCompletionSoundMode: (CompletionSoundMode) -> Unit,
     onSetVibrationEnabled: (Boolean) -> Unit,
     onTestFeedback: () -> Unit,
+    onStopFeedback: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = PacerTheme.colors
@@ -81,37 +88,108 @@ fun SettingsScreen(
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
+                text = stringResource(R.string.settings_quotes_title),
+                style = typography.bodyNumeric,
+                color = colors.textPrimary
+            )
+
+            PacerCard {
+                Text(
+                    text = stringResource(R.string.settings_quotes_subtitle),
+                    style = typography.caption,
+                    color = colors.textSecondary
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    QuoteAuthorFilter.entries.forEach { filter ->
+                        val labelRes = when (filter) {
+                            QuoteAuthorFilter.BOTH -> R.string.quote_author_both
+                            QuoteAuthorFilter.CLAPTON -> R.string.quote_author_clapton
+                            QuoteAuthorFilter.HENDRIX -> R.string.quote_author_hendrix
+                        }
+                        val selected = filter == preferences.quoteAuthorFilter
+                        Surface(
+                            onClick = { onSetQuoteAuthorFilter(filter) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp),
+                            shape = RoundedCornerShape(PacerTheme.tokens.cornerRadius),
+                            color = if (selected) colors.accentSubtle else colors.background,
+                            border = BorderStroke(
+                                width = PacerTheme.tokens.borderWidth,
+                                color = if (selected) colors.accent else colors.border
+                            ),
+                            shadowElevation = 0.dp,
+                            tonalElevation = 0.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = typography.caption,
+                                    color = if (selected) colors.accent else colors.textSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
                 text = stringResource(R.string.settings_feedback_title),
                 style = typography.bodyNumeric,
                 color = colors.textPrimary
             )
 
             PacerCard {
-                ToggleSettingRow(
-                    title = stringResource(R.string.settings_sound_title),
-                    subtitle = stringResource(R.string.settings_sound_subtitle),
-                    checked = preferences.soundEnabled,
-                    onCheckedChange = onSetSoundEnabled
-                )
+                CompletionSoundMode.entries.forEachIndexed { index, mode ->
+                    SoundModeOptionRow(
+                        mode = mode,
+                        selected = mode == preferences.completionSoundMode,
+                        onClick = { onSetCompletionSoundMode(mode) }
+                    )
+                    if (index < CompletionSoundMode.entries.lastIndex) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
 
-                Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(thickness = 1.dp, color = colors.border)
-                Spacer(modifier = Modifier.height(12.dp))
+                if (
+                    preferences.completionSoundMode == CompletionSoundMode.GONG ||
+                    preferences.completionSoundMode == CompletionSoundMode.PHONK_MEME
+                ) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    HorizontalDivider(thickness = 1.dp, color = colors.border)
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                ToggleSettingRow(
-                    title = stringResource(R.string.settings_vibration_title),
-                    subtitle = stringResource(R.string.settings_vibration_subtitle),
-                    checked = preferences.vibrationEnabled,
-                    onCheckedChange = onSetVibrationEnabled
-                )
+                    ToggleSettingRow(
+                        title = stringResource(R.string.settings_vibration_title),
+                        subtitle = stringResource(R.string.settings_vibration_subtitle),
+                        checked = preferences.vibrationEnabled,
+                        onCheckedChange = onSetVibrationEnabled
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                PacerSecondaryButton(
-                    text = stringResource(R.string.settings_test_feedback),
-                    onClick = onTestFeedback,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PacerSecondaryButton(
+                        text = stringResource(R.string.settings_test_feedback),
+                        onClick = onTestFeedback,
+                        modifier = Modifier.weight(1f)
+                    )
+                    PacerSecondaryButton(
+                        text = stringResource(R.string.settings_stop_feedback),
+                        onClick = onStopFeedback,
+                        modifier = Modifier.weight(0.75f)
+                    )
+                }
             }
         }
 
@@ -120,6 +198,71 @@ fun SettingsScreen(
             style = typography.caption,
             color = colors.textSecondary
         )
+    }
+}
+
+@Composable
+private fun SoundModeOptionRow(
+    mode: CompletionSoundMode,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = PacerTheme.colors
+    val tokens = PacerTheme.tokens
+
+    val titleRes = when (mode) {
+        CompletionSoundMode.GONG -> R.string.settings_sound_mode_gong
+        CompletionSoundMode.PHONK_MEME -> R.string.settings_sound_mode_phonk
+        CompletionSoundMode.VIBRATION_ONLY -> R.string.settings_sound_mode_vibration
+        CompletionSoundMode.SILENT -> R.string.settings_sound_mode_silent
+    }
+    val subtitleRes = when (mode) {
+        CompletionSoundMode.GONG -> R.string.settings_sound_mode_gong_subtitle
+        CompletionSoundMode.PHONK_MEME -> R.string.settings_sound_mode_phonk_subtitle
+        CompletionSoundMode.VIBRATION_ONLY -> R.string.settings_sound_mode_vibration_subtitle
+        CompletionSoundMode.SILENT -> R.string.settings_sound_mode_silent_subtitle
+    }
+
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(tokens.cornerRadius),
+        color = if (selected) colors.accentSubtle else colors.background,
+        border = BorderStroke(
+            width = tokens.borderWidth,
+            color = if (selected) colors.accent else colors.border
+        ),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = stringResource(titleRes),
+                    style = PacerTheme.typography.bodyNumeric,
+                    color = if (selected) colors.accent else colors.textPrimary
+                )
+                Text(
+                    text = stringResource(subtitleRes),
+                    style = PacerTheme.typography.caption,
+                    color = colors.textSecondary
+                )
+            }
+            Text(
+                text = if (selected) "●" else "○",
+                style = PacerTheme.typography.bodyNumeric,
+                color = if (selected) colors.accent else colors.textSecondary
+            )
+        }
     }
 }
 
@@ -182,14 +325,17 @@ private fun SettingsPreviewContent(theme: AppTheme) {
                 preferences = UserPreferences(
                     selectedTheme = theme,
                     onboardingCompleted = true,
-                    soundEnabled = true,
-                    vibrationEnabled = true
+                    completionSoundMode = CompletionSoundMode.PHONK_MEME,
+                    vibrationEnabled = true,
+                    quoteAuthorFilter = QuoteAuthorFilter.BOTH
                 ),
                 onSelectTheme = {},
                 onSetAutoStartNextPhase = {},
-                onSetSoundEnabled = {},
+                onSetQuoteAuthorFilter = {},
+                onSetCompletionSoundMode = {},
                 onSetVibrationEnabled = {},
-                onTestFeedback = {}
+                onTestFeedback = {},
+                onStopFeedback = {}
             )
         }
     }

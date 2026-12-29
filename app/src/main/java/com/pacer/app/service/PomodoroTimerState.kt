@@ -22,7 +22,8 @@ data class PomodoroTimerState(
     val totalMillis: Long = PomodoroPresets.CLASSIC.focusMinutes * 60_000L,
     val remainingMillis: Long = PomodoroPresets.CLASSIC.focusMinutes * 60_000L,
     val completedFocusInCycle: Int = 0,
-    val lastCompletedPhase: TimerPhase? = null
+    val lastCompletedPhase: TimerPhase? = null,
+    val sessionNonce: Long = 0L
 ) {
     val formattedRemaining: String
         get() {

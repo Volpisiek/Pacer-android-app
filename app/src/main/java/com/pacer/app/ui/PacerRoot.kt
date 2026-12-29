@@ -35,6 +35,8 @@ import com.pacer.app.data.local.entity.PomodoroSessionEntity
 import com.pacer.app.data.local.entity.TaskEntity
 import com.pacer.app.data.local.model.DailyActivitySummary
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.CompletionSoundMode
+import com.pacer.app.data.model.QuoteAuthorFilter
 import com.pacer.app.data.preferences.UserPreferences
 import com.pacer.app.service.PomodoroTimerState
 import com.pacer.app.service.TimerPhase
@@ -73,9 +75,11 @@ fun PacerRoot(
     onToggleTask: (taskId: Long, completed: Boolean) -> Unit,
     onDeleteTask: (taskId: Long) -> Unit,
     onSetAutoStartNextPhase: (Boolean) -> Unit,
-    onSetSoundEnabled: (Boolean) -> Unit,
+    onSetQuoteAuthorFilter: (QuoteAuthorFilter) -> Unit,
+    onSetCompletionSoundMode: (CompletionSoundMode) -> Unit,
     onSetVibrationEnabled: (Boolean) -> Unit,
-    onTestFeedback: () -> Unit
+    onTestFeedback: () -> Unit,
+    onStopFeedback: () -> Unit
 ) {
     if (!preferences.onboardingCompleted) {
         OnboardingThemeScreen(
@@ -101,9 +105,11 @@ fun PacerRoot(
             onToggleTask = onToggleTask,
             onDeleteTask = onDeleteTask,
             onSetAutoStartNextPhase = onSetAutoStartNextPhase,
-            onSetSoundEnabled = onSetSoundEnabled,
+            onSetQuoteAuthorFilter = onSetQuoteAuthorFilter,
+            onSetCompletionSoundMode = onSetCompletionSoundMode,
             onSetVibrationEnabled = onSetVibrationEnabled,
-            onTestFeedback = onTestFeedback
+            onTestFeedback = onTestFeedback,
+            onStopFeedback = onStopFeedback
         )
     }
 }
@@ -196,9 +202,11 @@ private fun MainShell(
     onToggleTask: (taskId: Long, completed: Boolean) -> Unit,
     onDeleteTask: (taskId: Long) -> Unit,
     onSetAutoStartNextPhase: (Boolean) -> Unit,
-    onSetSoundEnabled: (Boolean) -> Unit,
+    onSetQuoteAuthorFilter: (QuoteAuthorFilter) -> Unit,
+    onSetCompletionSoundMode: (CompletionSoundMode) -> Unit,
     onSetVibrationEnabled: (Boolean) -> Unit,
-    onTestFeedback: () -> Unit
+    onTestFeedback: () -> Unit,
+    onStopFeedback: () -> Unit
 ) {
     val colors = PacerTheme.colors
     var currentTab by rememberSaveable { mutableStateOf(PacerTab.TIMER) }
@@ -254,6 +262,7 @@ private fun MainShell(
                 onReset = onResetTimer,
                 onSwitchPhase = onSwitchPhase,
                 onSelectPreset = onSelectPreset,
+                quoteAuthorFilter = preferences.quoteAuthorFilter,
                 isFullScreen = true,
                 onEnterFullScreen = { isFullScreenTimer = true },
                 onExitFullScreen = { isFullScreenTimer = false }
@@ -274,6 +283,7 @@ private fun MainShell(
                         onReset = onResetTimer,
                         onSwitchPhase = onSwitchPhase,
                         onSelectPreset = onSelectPreset,
+                        quoteAuthorFilter = preferences.quoteAuthorFilter,
                         isFullScreen = false,
                         onEnterFullScreen = { isFullScreenTimer = true },
                         onExitFullScreen = { isFullScreenTimer = false }
@@ -296,9 +306,11 @@ private fun MainShell(
                         preferences = preferences,
                         onSelectTheme = onSelectTheme,
                         onSetAutoStartNextPhase = onSetAutoStartNextPhase,
-                        onSetSoundEnabled = onSetSoundEnabled,
+                        onSetQuoteAuthorFilter = onSetQuoteAuthorFilter,
+                        onSetCompletionSoundMode = onSetCompletionSoundMode,
                         onSetVibrationEnabled = onSetVibrationEnabled,
-                        onTestFeedback = onTestFeedback
+                        onTestFeedback = onTestFeedback,
+                        onStopFeedback = onStopFeedback
                     )
                 }
             }
@@ -354,9 +366,11 @@ private fun PacerRootMainPaperPreview() {
             onToggleTask = { _, _ -> },
             onDeleteTask = {},
             onSetAutoStartNextPhase = {},
-            onSetSoundEnabled = {},
+            onSetQuoteAuthorFilter = {},
+            onSetCompletionSoundMode = {},
             onSetVibrationEnabled = {},
-            onTestFeedback = {}
+            onTestFeedback = {},
+            onStopFeedback = {}
         )
     }
 }

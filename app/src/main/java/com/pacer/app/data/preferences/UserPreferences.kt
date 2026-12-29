@@ -1,7 +1,9 @@
 package com.pacer.app.data.preferences
 
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.CompletionSoundMode
 import com.pacer.app.data.model.PomodoroPresets
+import com.pacer.app.data.model.QuoteAuthorFilter
 import com.pacer.app.data.model.TimerPreset
 
 data class UserPreferences(
@@ -9,9 +11,10 @@ data class UserPreferences(
     val onboardingCompleted: Boolean = false,
     val focusMinutes: Int = PomodoroPresets.CLASSIC.focusMinutes,
     val breakMinutes: Int = PomodoroPresets.CLASSIC.breakMinutes,
-    val soundEnabled: Boolean = true,
+    val completionSoundMode: CompletionSoundMode = CompletionSoundMode.GONG,
     val vibrationEnabled: Boolean = true,
-    val autoStartNextPhase: Boolean = false
+    val autoStartNextPhase: Boolean = false,
+    val quoteAuthorFilter: QuoteAuthorFilter = QuoteAuthorFilter.BOTH
 ) {
     val activePreset: TimerPreset
         get() = TimerPreset(
