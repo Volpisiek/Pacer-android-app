@@ -20,7 +20,19 @@ android {
         versionName = pacerVersionName
     }
 
+    val signing = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+        .map { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
+    val hasReleaseKey = signing.all { it != null }
+
     signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = rootProject.file(requireNotNull(signing[0]))
+                storePassword = signing[1]
+                keyAlias = signing[2]
+                keyPassword = signing[3]
+            }
+        }
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
@@ -31,7 +43,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

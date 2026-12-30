@@ -49,13 +49,37 @@ jobs:
           echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "Building Pacer v${VERSION_NAME} (versionCode=${VERSION_CODE})"
 
-      - name: Run unit tests and build debug APK
-        run: gradle :app:testDebugUnitTest :app:assembleDebug -PPACER_VERSION_CODE=${{ steps.version.outputs.code }} -PPACER_VERSION_NAME=${{ steps.version.outputs.name }} --stacktrace
+      - name: Test and build release APK
+        id: apk
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            umask 077
+            export KEYSTORE_PATH="$RUNNER_TEMP/pacer.jks"
+            trap 'rm -f "$KEYSTORE_PATH"' EXIT
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "signature=release" >> "$GITHUB_OUTPUT"
+          elif [[ -n "$KEYSTORE_BASE64$KEYSTORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]]; then
+            echo "::error::Incomplete signing secrets"
+            exit 1
+          else
+            echo "::warning::Release APK uses the public debug key"
+            echo "signature=debug" >> "$GITHUB_OUTPUT"
+          fi
+          unset KEYSTORE_BASE64
+          gradle :app:testDebugUnitTest :app:assembleRelease -PPACER_VERSION_CODE=${{ steps.version.outputs.code }} -PPACER_VERSION_NAME=${{ steps.version.outputs.name }} --stacktrace
 
       - name: Package Pacer.apk and version.json
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Pacer.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/Pacer.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs dist/Pacer.apk
           cat > dist/version.json <<EOF
           {"versionCode": ${{ steps.version.outputs.code }}, "versionName": "${{ steps.version.outputs.name }}", "apkUrl": "https://github.com/Volpisiek/Pacer-android-app/releases/latest/download/Pacer.apk"}
           EOF
@@ -80,7 +104,7 @@ jobs:
           git push origin refs/tags/latest --force
 
           TITLE="Pacer v${{ steps.version.outputs.name }}"
-          NOTES="Automatycznie zbudowany plik Pacer.apk v${{ steps.version.outputs.name }} (versionCode: ${{ steps.version.outputs.code }}, commit \`${GITHUB_SHA::7}\`). Podpisany stałym kluczem debugowym, więc kolejne aktualizacje instalują się na starą wersję bez utraty danych."
+          NOTES="Automatycznie zbudowany plik Pacer.apk v${{ steps.version.outputs.name }} (versionCode: ${{ steps.version.outputs.code }}, commit \`${GITHUB_SHA::7}\`). Wariant release, podpis ${{ steps.apk.outputs.signature }}. Zmiana klucza wymaga ponownej instalacji."
 
           if gh release view latest > /dev/null 2>&1; then
             gh release upload latest dist/Pacer.apk dist/version.json --clobber

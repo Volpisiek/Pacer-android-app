@@ -35,14 +35,27 @@
         </service>
 
         <receiver
-            android:name=".widget.PacerGlanceWidgetReceiver"
-            android:exported="true">
+            android:name=".widget.PacerTasksWidgetReceiver"
+            android:label="@string/widget_tasks_name"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/pacer_widget_info" />
+                android:resource="@xml/pacer_tasks_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.PacerStatsWidgetReceiver"
+            android:label="@string/widget_stats_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pacer_stats_widget_info" />
         </receiver>
 
     </application>

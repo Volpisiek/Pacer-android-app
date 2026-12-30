@@ -92,10 +92,10 @@
     <string name="settings_auto_start_title">Automatyczny start kolejnej fazy</string>
     <string name="settings_auto_start_subtitle">Od razu uruchamia przerwę lub kolejne skupienie po gongu</string>
     <string name="settings_quotes_title">Cytaty podczas sesji</string>
-    <string name="settings_quotes_subtitle">Pokazywane tylko podczas aktywnego odliczania</string>
-    <string name="quote_author_both">Obaj</string>
-    <string name="quote_author_clapton">Clapton</string>
-    <string name="quote_author_hendrix">Hendrix</string>
+    <string name="settings_quotes_subtitle">Co minutę podczas odliczania. Muzyka obejmuje Claptona i Hendrixa.</string>
+    <string name="quote_author_all">Wszyscy</string>
+    <string name="quote_author_music">Muzyka</string>
+    <string name="quote_author_science">Nauka i filozofia</string>
     <string name="settings_feedback_title">Dźwięk na koniec sesji</string>
     <string name="settings_sound_mode_gong">Spokojny gong</string>
     <string name="settings_sound_mode_gong_subtitle">Delikatny dźwięk na koniec sesji</string>
@@ -118,8 +118,13 @@
     <string name="update_banner_action">Pobierz</string>
     <string name="update_banner_dismiss_cd">Ukryj powiadomienie o aktualizacji</string>
 
-    <string name="widget_description">Lista zadań na dziś i dzienny progres nauki Pacer.</string>
-    <string name="widget_today_progress">Dziś: %1$d min • %2$d sesji</string>
-    <string name="widget_tasks_header">Na dziś</string>
-    <string name="widget_no_tasks">Brak zaplanowanych zadań na dziś.</string>
+    <string name="widget_tasks_name">Pacer · Zadania</string>
+    <string name="widget_stats_name">Pacer · Statystyki nauki</string>
+    <string name="widget_tasks_description">Otwarte zadania z terminami. Dotknij, aby ukończyć.</string>
+    <string name="widget_stats_description">Dzisiejsze sesje, seria i minuty nauki z ostatnich 7 dni.</string>
+    <string name="widget_today_progress">Dziś %1$d min · Sesje %2$d</string>
+    <string name="widget_streak">Dni z rzędu %1$d</string>
+    <string name="widget_tasks_header">Zadania</string>
+    <string name="widget_overdue">Po terminie</string>
+    <string name="widget_no_tasks">Brak zadań</string>
 </resources>

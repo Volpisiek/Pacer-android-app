@@ -18,7 +18,7 @@ Natywna, szybka i w 100% offline aplikacja Pomodoro na Androida z listą zadań 
 - **Język & UI:** Kotlin + Jetpack Compose (Material 3 jako baza, ale z własnym systemem kolorów i typografii)
 - **Baza danych (offline):** Room (SQLite) — zadania, terminy, ukończone sesje i statystyki dzienne
 - **Ustawienia:** DataStore Preferences — wybrany motyw, ostatni preset czasu
-- **Widgety:** Jetpack Glance — lista zadań na dziś i dzienny progres
+- **Widgety:** Jetpack Glance — otwarte zadania oraz statystyki nauki
 - **Timer w tle & dźwięk:** Foreground Service (powiadomienie z czasem) + `SoundPool`/`MediaPlayer` (delikatny gong na koniec sesji, brak białych szumów)
 
 ## System 3 motywów (Onboarding)
@@ -39,7 +39,7 @@ Przy pierwszym uruchomieniu użytkownik wybiera jeden z 3 motywów (z możliwoś
    - Zapisywanie ukończonych sesji i minut dla każdego dnia.
    - Podsumowanie dzisiejszej nauki oraz prosty widok dni (siatka/kalendarz aktywności).
 4. **Widgety (Android Home Screen):**
-   - Fundament pod widget listy zadań na dziś (z odhaczaniem) oraz dziennego postępu nauki.
+   - Zadania z terminami (do 8) i osobny widget minut, sesji oraz aktywności z 7 dni. Seria uwzględnia wczoraj do momentu ukończenia pierwszej sesji dziś.
 
 ## Struktura projektu
 ```text

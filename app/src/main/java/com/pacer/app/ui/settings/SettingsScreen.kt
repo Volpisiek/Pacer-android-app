@@ -112,9 +112,9 @@ fun SettingsScreen(
                 ) {
                     QuoteAuthorFilter.entries.forEach { filter ->
                         val labelRes = when (filter) {
-                            QuoteAuthorFilter.BOTH -> R.string.quote_author_both
-                            QuoteAuthorFilter.CLAPTON -> R.string.quote_author_clapton
-                            QuoteAuthorFilter.HENDRIX -> R.string.quote_author_hendrix
+                            QuoteAuthorFilter.ALL -> R.string.quote_author_all
+                            QuoteAuthorFilter.MUSIC -> R.string.quote_author_music
+                            QuoteAuthorFilter.SCIENCE -> R.string.quote_author_science
                         }
                         val selected = filter == preferences.quoteAuthorFilter
                         Surface(
@@ -135,6 +135,7 @@ fun SettingsScreen(
                                 Text(
                                     text = stringResource(labelRes),
                                     style = typography.caption,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     color = if (selected) colors.accent else colors.textSecondary
                                 )
                             }
@@ -354,7 +355,7 @@ private fun SettingsPreviewContent(theme: AppTheme) {
                     onboardingCompleted = true,
                     completionSoundMode = CompletionSoundMode.PHONK_MEME,
                     vibrationEnabled = true,
-                    quoteAuthorFilter = QuoteAuthorFilter.BOTH
+                    quoteAuthorFilter = QuoteAuthorFilter.ALL
                 ),
                 onSelectTheme = {},
                 onSetAutoStartNextPhase = {},

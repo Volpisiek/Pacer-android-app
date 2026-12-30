@@ -14,7 +14,7 @@ data class UserPreferences(
     val completionSoundMode: CompletionSoundMode = CompletionSoundMode.GONG,
     val vibrationEnabled: Boolean = true,
     val autoStartNextPhase: Boolean = false,
-    val quoteAuthorFilter: QuoteAuthorFilter = QuoteAuthorFilter.BOTH
+    val quoteAuthorFilter: QuoteAuthorFilter = QuoteAuthorFilter.ALL
 ) {
     val activePreset: TimerPreset
         get() = TimerPreset(

@@ -39,5 +39,6 @@ release/
 *.hprof
 *.log
 
-# Temporary local visual preview
-preview/
+# Track only the standalone preview
+preview/*
+!preview/index.html

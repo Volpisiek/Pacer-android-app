@@ -5,6 +5,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,7 +72,7 @@ fun TimerScreen(
     onSwitchPhase: (TimerPhase) -> Unit,
     onSelectPreset: (focusMinutes: Int, breakMinutes: Int) -> Unit,
     modifier: Modifier = Modifier,
-    quoteAuthorFilter: QuoteAuthorFilter = QuoteAuthorFilter.BOTH,
+    quoteAuthorFilter: QuoteAuthorFilter = QuoteAuthorFilter.ALL,
     isFullScreen: Boolean = false,
     onEnterFullScreen: () -> Unit = {},
     onExitFullScreen: () -> Unit = {}
@@ -82,12 +84,13 @@ fun TimerScreen(
     val tokens = PacerTheme.tokens
 
     var showCustomDialog by remember { mutableStateOf(false) }
-    var activeQuote by remember { mutableStateOf(PacerQuotes.forFilter(quoteAuthorFilter).first()) }
+    var activeQuote by remember(quoteAuthorFilter) { mutableStateOf(PacerQuotes.forFilter(quoteAuthorFilter).first()) }
 
-    LaunchedEffect(timerState.sessionNonce, quoteAuthorFilter) {
-        if (!isInspectionMode) {
+    val elapsedMinute = (timerState.totalMillis - timerState.remainingMillis) / 60_000L
+    LaunchedEffect(timerState.sessionNonce, quoteAuthorFilter, elapsedMinute) {
+        if (!isInspectionMode && timerState.status == TimerStatus.RUNNING) {
             activeQuote = PacerQuotes.pickRandom(quoteAuthorFilter, exclude = activeQuote)
-        } else {
+        } else if (isInspectionMode) {
             activeQuote = PacerQuotes.forFilter(quoteAuthorFilter).first()
         }
     }
@@ -604,9 +607,16 @@ private fun ActiveSessionQuote(
     quote: Quote,
     modifier: Modifier = Modifier
 ) {
+    Crossfade(quote, modifier, animationSpec = tween(350), label = "quote") {
+        QuoteBody(it)
+    }
+}
+
+@Composable
+private fun QuoteBody(quote: Quote) {
     val colors = PacerTheme.colors
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
