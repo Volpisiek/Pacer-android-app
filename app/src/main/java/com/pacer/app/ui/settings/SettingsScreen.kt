@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pacer.app.R
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.CustomThemeConfig
 import com.pacer.app.data.model.CompletionSoundMode
 import com.pacer.app.data.model.QuoteAuthorFilter
 import com.pacer.app.data.preferences.UserPreferences
@@ -52,6 +53,8 @@ fun SettingsScreen(
     installedVersionName: String = "0.1.0",
     availableUpdate: AppUpdateInfo? = null,
     onDownloadUpdate: (String) -> Unit = {},
+    onCustomTheme: (CustomThemeConfig) -> Unit = {},
+    onImportCalendar: () -> Unit = {},
     availablePhonkClips: Int = 0
 ) {
     val colors = PacerTheme.colors
@@ -74,6 +77,13 @@ fun SettingsScreen(
                 onSelectTheme = onSelectTheme
             )
         }
+
+        CustomThemeEditor(preferences.customTheme, onCustomTheme)
+        PacerSecondaryButton(
+            text = stringResource(R.string.calendar_import),
+            onClick = onImportCalendar,
+            modifier = Modifier.fillMaxWidth()
+        )
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
@@ -292,7 +302,7 @@ private fun SoundModeOptionRow(
 }
 
 @Composable
-private fun ToggleSettingRow(
+internal fun ToggleSettingRow(
     title: String,
     subtitle: String,
     checked: Boolean,
@@ -330,7 +340,7 @@ private fun ToggleSettingRow(
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = colors.onAccent,
-                checkedTrackColor = colors.accent,
+                checkedTrackColor = colors.accentFill,
                 checkedBorderColor = colors.accent,
                 uncheckedThumbColor = colors.textSecondary,
                 uncheckedTrackColor = colors.background,

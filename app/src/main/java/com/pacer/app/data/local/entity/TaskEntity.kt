@@ -8,7 +8,8 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "tasks",
     indices = [
-        Index(value = ["is_completed", "due_date_epoch_day"])
+        Index(value = ["is_completed", "due_date_epoch_day"]),
+        Index(value = ["calendar_key"], unique = true)
     ]
 )
 data class TaskEntity(
@@ -22,5 +23,8 @@ data class TaskEntity(
     @ColumnInfo(name = "created_at_millis")
     val createdAtMillis: Long,
     @ColumnInfo(name = "completed_at_millis")
-    val completedAtMillis: Long? = null
+    val completedAtMillis: Long? = null,
+    @ColumnInfo(name = "calendar_key")
+    val calendarKey: String? = null,
+    val description: String? = null
 )

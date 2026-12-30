@@ -278,10 +278,10 @@
       margin: 14px 0 20px;
     }
     .timer-digits {
-      font-family: var(--num-font);
+      font-family: var(--clock-font, var(--num-font));
       font-size: 68px;
       line-height: 1.05;
-      font-weight: 500;
+      font-weight: var(--clock-weight, 500);
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum";
@@ -574,6 +574,18 @@
       border-radius: 16px;
       padding: 14px;
     }
+    .custom-panel { display:grid; gap:9px; }
+    .custom-panel label { display:flex; align-items:center; justify-content:space-between; color:var(--text-sec); font-size:12px; }
+    .custom-panel select, .custom-panel input { font:inherit; border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:var(--radius); padding:6px; width:54%; }
+    .custom-panel input[type=color] { padding:2px; height:30px; }
+    .glance-widget { padding: 8px; border-radius:var(--radius); }
+    .widget-task { border:0; font:inherit; }
+    .compact .glance-widget { width:155px; padding:6px; }
+    .compact .widget-header strong, .compact #widget-week small { display:none; }
+    .compact .widget-task { font-size:11px; padding:2px 0; }
+    .compact #widget-progress { font-size:12px; margin:4px 0; }
+    .compact #widget-week { font-size:0; }
+    .compact #widget-week i { height:3px !important; margin:0 auto; }
     .widget-header {
       display: flex;
       justify-content: space-between;
@@ -710,8 +722,8 @@
         </svg>
       </div>
       <div>
-        <div class="brand-title">Pacer — podgląd wizualny MVP</div>
-        <div class="brand-sub">Lokalny plik HTML (offline, bez gradientów, tabular-nums)</div>
+        <div class="brand-title">Pacer · Podgląd</div>
+        <div class="brand-sub">Motywy, zadania i widgety</div>
       </div>
     </div>
 
@@ -923,14 +935,30 @@
 
     <aside class="side-panel">
       <div>
-        <div class="side-heading">Lista zadań · 4×3</div>
+        <div class="side-heading">Własny motyw</div>
+        <div class="card custom-panel">
+          <label>Baza<select id="custom-base"><option value="paper">Jasna</option><option value="analog">Grafit</option><option value="dark_oled">OLED</option></select></label>
+          <label>Akcent<input type="color" id="custom-accent" value="#c05621" list="accents"></label>
+          <datalist id="accents"><option>#C05621</option><option>#B45143</option><option>#D97706</option><option>#70866D</option><option>#334D70</option><option>#454749</option></datalist>
+          <label>Cyfry<select id="custom-font"><option value="system-ui">Sans</option><option value="monospace">Monospace</option><option value="serif">Serif</option></select></label>
+          <label>Grubość<select id="custom-weight"><option value="400">Normal</option><option value="500" selected>Medium</option><option value="700">Bold</option></select></label>
+          <label>Zaokrąglenia<select id="custom-radius"><option value="">Preset</option><option value="2px">Ostre · 2 dp</option><option value="10px">Umiarkowane · 10 dp</option><option value="20px">Zaokrąglone · 20 dp</option></select></label>
+          <button class="ctrl-btn" id="reset-theme">Przywróć preset</button>
+        </div>
+      </div>
+      <div class="control-group">Widgety
+        <button class="ctrl-btn" data-size="small">Małe</button>
+        <button class="ctrl-btn active" data-size="large">Duże</button>
+      </div>
+      <div>
+        <div class="side-heading">Lista zadań</div>
         <div class="glance-widget">
-          <div class="widget-header"><strong>PACER</strong><span class="muted">Zadania</span></div>
+          <div class="widget-header"><strong>PACER</strong><span class="muted" id="widget-count">Zadania</span></div>
           <div id="widget-tasks"></div>
         </div>
       </div>
       <div>
-        <div class="side-heading">Statystyki nauki · 4×3</div>
+        <div class="side-heading">Statystyki nauki</div>
         <div class="glance-widget tabular">
           <div class="widget-header"><strong>PACER</strong><span class="muted" id="widget-streak"></span></div>
           <div id="widget-progress"></div>
@@ -1025,6 +1053,7 @@
 
     const state = {
       theme: "paper",
+      compact: false,
       mode: "app",
       tab: "timer",
       phase: "focus",
@@ -1047,7 +1076,7 @@
       todaySessions: 2,
       tasks: [
         { id: 1, title: "Powtórzyć notatki z wykładu", due: dayKey(addDays(today, -1)), done: false },
-        { id: 2, title: "Napisać konspekt prezentacji", due: dayKey(today), done: false },
+        { id: 2, title: "Seminarium z fizyki", calendar: true, description: "Sala 204 · Budynek B", due: dayKey(today), done: false },
         { id: 3, title: "Przeczytać 20 stron książki", due: dayKey(addDays(today, 1)), done: false },
         { id: 4, title: "Uporządkować biurko", due: dayKey(today), done: true }
       ],
@@ -1194,8 +1223,42 @@
       document.getElementById("vib-row-wrap").classList.toggle("hidden", !showVib);
     }
 
-    function setTheme(themeId) {
+    const control = key => document.getElementById("custom-" + key);
+    function applyCustomTheme() {
+      const css = document.body.style;
+      const hex = control("accent").value;
+      const rgb = hex.slice(1).match(/../g).map(pair => parseInt(pair,16)/255)
+        .map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
+      const light = rgb[0]*.2126 + rgb[1]*.7152 + rgb[2]*.0722;
+      css.setProperty("--accent", hex);
+      css.setProperty("--accent-subtle", "color-mix(in srgb, var(--accent) 13%, var(--bg))");
+      css.setProperty("--on-accent", light > .17913 ? "#000" : "#fff");
+      css.setProperty("--clock-font", control("font").value);
+      css.setProperty("--clock-weight", control("weight").value);
+      css.setProperty("--radius", control("radius").value);
+      renderStats();
+    }
+    for (const id of ["accent","font","weight","radius"]) control(id).oninput = applyCustomTheme;
+    control("base").onchange = () => setTheme(control("base").value, true);
+    document.getElementById("reset-theme").onclick = () => setTheme(state.theme);
+    document.querySelectorAll("[data-size]").forEach(btn => btn.onclick = () => {
+      state.compact = btn.dataset.size === "small";
+      document.body.classList.toggle("compact", state.compact);
+      document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("active", b === btn));
+      renderTasks();
+      renderTimer();
+    });
+
+    function setTheme(themeId, preserve = false) {
       state.theme = themeId;
+      control("base").value = themeId;
+      if (!preserve) {
+        control("accent").value = THEMES.find(t => t.id === themeId).acc;
+        control("font").value = themeId === "analog" ? "monospace" : "system-ui";
+        control("weight").value = "500";
+        control("radius").value = "";
+      }
+      applyCustomTheme();
       document.body.dataset.theme = themeId;
       document.querySelectorAll("[data-theme-btn]").forEach(b =>
         b.classList.toggle("active", b.dataset.themeBtn === themeId)
@@ -1304,7 +1367,7 @@
       });
       const summaryText = `Dziś: ${state.todayMinutes} min • ${state.todaySessions} sesji`;
       document.getElementById("timer-today-summary").textContent = summaryText;
-      document.getElementById("widget-progress").textContent = `Dziś ${state.todayMinutes} min · Sesje ${state.todaySessions}`;
+      document.getElementById("widget-progress").textContent = state.compact ? `Dziś ${state.todayMinutes} min` : `Dziś ${state.todayMinutes} min · Sesje ${state.todaySessions}`;
     }
 
     function startTicker() {
@@ -1401,7 +1464,8 @@
             <div class="checkbox ${t.done ? "checked" : ""}">${t.done ? "✓" : ""}</div>
             <div style="flex:1;min-width:0;">
               <div class="task-title ${t.done ? "done" : ""}">${escapeTitle(t.title)}</div>
-              ${due ? `<div class="task-due ${!t.done && due.overdue ? "overdue" : ""}">${due.text}</div>` : ""}
+              ${t.description ? `<div class="muted">${escapeTitle(t.description)}</div>` : ""}
+              ${due ? `<div class="task-due ${!t.done && due.overdue ? "overdue" : ""}">${t.calendar ? "Kalendarz · " : ""}${fmtFull(new Date(t.due + "T00:00:00"))}</div>` : ""}
             </div>
             <button class="task-del" data-del="${t.id}" title="Usuń">×</button>
           </div>
@@ -1424,9 +1488,11 @@
         });
       });
 
-      const widgetTasks = state.tasks.filter(t => !t.done)
+      const pending = state.tasks.filter(t => !t.done);
+      document.getElementById("widget-count").textContent = `Zadania · ${pending.length}`;
+      const widgetTasks = pending
         .sort((a,b) => (a.due || "z").localeCompare(b.due || "z") || b.id - a.id)
-        .slice(0, 8);
+        .slice(0, state.compact ? 2 : 8);
       const widget = document.getElementById("widget-tasks");
       widget.textContent = widgetTasks.length ? "" : "Brak zadań";
       for (const task of widgetTasks) {
@@ -1435,7 +1501,9 @@
         row.innerHTML = '<span class="widget-marker">□</span><span></span>';
         const deadline = document.createElement("small");
         const due = dueLabelFor(task.due);
-        deadline.textContent = due?.overdue ? "Po terminie" : due?.text || "Bez terminu";
+        const date = task.due && fmtShort(new Date(task.due + "T00:00:00"));
+        deadline.textContent = !date ? "Bez terminu" : state.compact ? date :
+          (task.calendar ? "Kalendarz · " : "") + (due.overdue ? "Po terminie · " + date : due.text);
         row.lastElementChild.append(task.title, deadline);
         row.onclick = () => { task.done = true; renderTasks(); };
         widget.append(row);
@@ -1578,7 +1646,8 @@
       chip.addEventListener("click", () => {
         state.dueMode = chip.dataset.due;
         state.customDue = "";
-        document.getElementById("task-date-input").value = "";
+        document.getElementById("task-date-input").value = state.dueMode === "none" ? "" :
+          dayKey(addDays(today, state.dueMode === "tomorrow" ? 1 : 0));
         document.querySelectorAll("[data-due]").forEach(c => c.classList.toggle("active", c === chip));
       });
     });
@@ -1627,6 +1696,8 @@
     document.getElementById("btn-demo-finish").addEventListener("click", completePhase);
 
     // Initial render
+    document.getElementById("task-date-input").value = dayKey(today);
+    setTheme(state.theme);
     renderThemeLists();
     renderSoundModes();
     renderTimer();

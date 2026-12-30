@@ -12,7 +12,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.ClockFont
+import com.pacer.app.data.model.ClockWeight
+import com.pacer.app.data.model.CustomThemeConfig
 
 @Immutable
 data class PacerTokens(
@@ -50,11 +55,26 @@ object PacerTheme {
 @Composable
 fun PacerTheme(
     theme: AppTheme = AppTheme.PAPER,
+    config: CustomThemeConfig = CustomThemeConfig(theme),
     content: @Composable () -> Unit
 ) {
-    val colors = theme.toPacerColors()
-    val typography = theme.toPacerTypography()
-    val tokens = theme.toPacerTokens()
+    val colors = config.toPacerColors()
+    val preset = config.base.toPacerTypography()
+    val typography = preset.copy(timerDisplay = preset.timerDisplay.copy(
+        fontFamily = when (config.clockFont) {
+            ClockFont.SANS -> FontFamily.SansSerif
+            ClockFont.MONOSPACE -> FontFamily.Monospace
+            ClockFont.SERIF -> FontFamily.Serif
+        },
+        fontWeight = when (config.weight) {
+            ClockWeight.NORMAL -> FontWeight.Normal
+            ClockWeight.MEDIUM -> FontWeight.Medium
+            ClockWeight.BOLD -> FontWeight.Bold
+        },
+        fontFeatureSettings = "tnum"
+    ))
+    val defaults = config.base.toPacerTokens()
+    val tokens = config.corners?.let { defaults.copy(cornerRadius = it.radius.dp) } ?: defaults
 
     val view = LocalView.current
     if (!view.isInEditMode) {

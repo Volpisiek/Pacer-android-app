@@ -56,7 +56,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-private val SHORT_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM")
+private val FULL_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +65,8 @@ fun TasksScreen(
     onAddTask: (title: String, dueDateEpochDay: Long?) -> Unit,
     onToggleTask: (taskId: Long, completed: Boolean) -> Unit,
     onDeleteTask: (taskId: Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onImportCalendar: () -> Unit = {}
 ) {
     val colors = PacerTheme.colors
     val typography = PacerTheme.typography
@@ -93,7 +94,9 @@ fun TasksScreen(
             title = stringResource(R.string.tasks_title)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        TextButton(onClick = onImportCalendar, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.calendar_import), style = typography.caption, color = colors.accent)
+        }
 
         PacerCard {
             OutlinedTextField(
@@ -144,15 +147,21 @@ fun TasksScreen(
                     selectedDueEpochDay != todayEpochDay &&
                     selectedDueEpochDay != tomorrowEpochDay
                 DateChip(
-                    text = if (isCustomDate) {
-                        LocalDate.ofEpochDay(selectedDueEpochDay!!).format(SHORT_DATE_FORMATTER)
-                    } else {
-                        stringResource(R.string.tasks_due_pick)
-                    },
+                    text = stringResource(R.string.tasks_due_pick),
                     selected = isCustomDate,
                     onClick = { showDatePicker = true }
                 )
+            }
 
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val exactDate = selectedDueEpochDay?.let { LocalDate.ofEpochDay(it).format(FULL_DATE) }
+                Text(
+                    text = exactDate?.let { stringResource(R.string.task_deadline, it) }
+                        ?: stringResource(R.string.tasks_due_none),
+                    style = typography.caption,
+                    color = colors.textSecondary,
+                    modifier = Modifier.clickable { showDatePicker = true }.padding(vertical = 6.dp)
+                )
                 if (selectedDueEpochDay != null) {
                     val clearCd = stringResource(R.string.tasks_due_clear)
                     Text(
@@ -272,7 +281,7 @@ fun TasksScreen(
                 state = datePickerState,
                 colors = DatePickerDefaults.colors(
                     containerColor = colors.background,
-                    selectedDayContainerColor = colors.accent,
+                    selectedDayContainerColor = colors.accentFill,
                     selectedDayContentColor = colors.onAccent,
                     todayDateBorderColor = colors.accent,
                     todayContentColor = colors.accent
@@ -322,11 +331,14 @@ private fun TaskRow(
     val shape = RoundedCornerShape(tokens.cornerRadius)
     val deleteCd = stringResource(R.string.tasks_delete_cd)
 
-    val dueLabel = when (val due = task.dueDateEpochDay) {
-        null -> null
-        todayEpochDay -> stringResource(R.string.tasks_due_today)
-        todayEpochDay + 1L -> stringResource(R.string.tasks_due_tomorrow)
-        else -> LocalDate.ofEpochDay(due).format(SHORT_DATE_FORMATTER)
+    val dueLabel = task.dueDateEpochDay?.let { due ->
+        val date = LocalDate.ofEpochDay(due).format(FULL_DATE)
+        val label = when (due) {
+            todayEpochDay -> stringResource(R.string.tasks_due_today) + " · " + date
+            todayEpochDay + 1L -> stringResource(R.string.tasks_due_tomorrow) + " · " + date
+            else -> date
+        }
+        if (task.calendarKey != null) stringResource(R.string.calendar_source, label) else label
     }
     val isOverdue = !task.isCompleted && task.dueDateEpochDay != null && task.dueDateEpochDay < todayEpochDay
 
@@ -359,6 +371,10 @@ private fun TaskRow(
                     overflow = TextOverflow.Ellipsis
                 )
 
+                task.description?.let {
+                    Text(it, style = PacerTheme.typography.caption, color = colors.textSecondary,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 if (dueLabel != null) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(

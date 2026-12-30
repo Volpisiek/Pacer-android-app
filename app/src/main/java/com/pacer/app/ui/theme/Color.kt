@@ -5,7 +5,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.CustomThemeConfig
 
 @Immutable
 data class PacerColors(
@@ -18,7 +21,8 @@ data class PacerColors(
     val accent: Color,
     val onAccent: Color,
     val accentSubtle: Color,
-    val isDark: Boolean
+    val isDark: Boolean,
+    val accentFill: Color = accent
 )
 
 val PaperColors = PacerColors(
@@ -66,9 +70,31 @@ fun AppTheme.toPacerColors(): PacerColors = when (this) {
     AppTheme.DARK_OLED -> DarkOledColors
 }
 
+fun CustomThemeConfig.toPacerColors(widget: Boolean = false): PacerColors {
+    val palette = (if (widget) widgetBase ?: base else base).toPacerColors()
+    val fill = accentHex?.let { Color(0xFF000000L or it.drop(1).toLong(16)) } ?: palette.accent
+    val subtle = if (accentHex == null) palette.accentSubtle else lerp(palette.background, fill, 0.13f)
+    // Keep the exact chosen fill. Adjust small labels independently on low-contrast surfaces.
+    val ink = if (accentHex == null) fill else (0..10).asSequence()
+        .map { lerp(fill, palette.textPrimary, it / 10f) }
+        .firstOrNull { candidate ->
+            listOf(palette.background, palette.surface, subtle).all { surface ->
+                val a = candidate.luminance() + 0.05f
+                val b = surface.luminance() + 0.05f
+                maxOf(a, b) / minOf(a, b) >= 4.5f
+            }
+        } ?: palette.textPrimary
+    return palette.copy(
+        accent = ink,
+        accentFill = fill,
+        onAccent = if (fill.luminance() > 0.17913f) Color.Black else Color.White,
+        accentSubtle = subtle
+    )
+}
+
 fun PacerColors.toMaterialColorScheme(): ColorScheme = if (isDark) {
     darkColorScheme(
-        primary = accent,
+        primary = accentFill,
         onPrimary = onAccent,
         primaryContainer = accentSubtle,
         onPrimaryContainer = textPrimary,
@@ -86,7 +112,7 @@ fun PacerColors.toMaterialColorScheme(): ColorScheme = if (isDark) {
     )
 } else {
     lightColorScheme(
-        primary = accent,
+        primary = accentFill,
         onPrimary = onAccent,
         primaryContainer = accentSubtle,
         onPrimaryContainer = textPrimary,

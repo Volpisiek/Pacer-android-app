@@ -10,6 +10,10 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.ClockFont
+import com.pacer.app.data.model.ClockWeight
+import com.pacer.app.data.model.Corners
+import com.pacer.app.data.model.CustomThemeConfig
 import com.pacer.app.data.model.CompletionSoundMode
 import com.pacer.app.data.model.PomodoroPresets
 import com.pacer.app.data.model.QuoteAuthorFilter
@@ -25,7 +29,8 @@ private val Context.pacerDataStore: DataStore<Preferences> by preferencesDataSto
 interface PreferencesRepository {
     val preferencesFlow: Flow<UserPreferences>
 
-    suspend fun setTheme(theme: AppTheme)
+    suspend fun setTheme(theme: AppTheme) = setCustomTheme(CustomThemeConfig(theme))
+    suspend fun setCustomTheme(config: CustomThemeConfig)
     suspend fun setOnboardingCompleted(completed: Boolean)
     suspend fun setTimerPreset(focusMinutes: Int, breakMinutes: Int)
     suspend fun setCompletionSoundMode(mode: CompletionSoundMode)
@@ -41,6 +46,11 @@ class PacerPreferencesRepository(
     constructor(context: Context) : this(context.applicationContext.pacerDataStore)
 
     private object Keys {
+        val ACCENT = stringPreferencesKey("theme_accent")
+        val FONT = stringPreferencesKey("clock_font")
+        val WEIGHT = stringPreferencesKey("clock_weight")
+        val CORNERS = stringPreferencesKey("theme_corners")
+        val WIDGET_BASE = stringPreferencesKey("widget_base")
         val SELECTED_THEME = stringPreferencesKey("selected_theme")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
@@ -76,8 +86,17 @@ class PacerPreferencesRepository(
                     else -> CompletionSoundMode.GONG
                 }
 
+            val base = AppTheme.fromStorageKey(prefs[Keys.SELECTED_THEME])
             UserPreferences(
-                selectedTheme = AppTheme.fromStorageKey(prefs[Keys.SELECTED_THEME]),
+                selectedTheme = base,
+                customTheme = CustomThemeConfig(
+                    base = base,
+                    accentHex = prefs[Keys.ACCENT]?.takeIf(CustomThemeConfig.hexPattern::matches),
+                    font = ClockFont.entries.find { it.name == prefs[Keys.FONT] },
+                    weight = ClockWeight.entries.find { it.name == prefs[Keys.WEIGHT] } ?: ClockWeight.MEDIUM,
+                    corners = Corners.entries.find { it.name == prefs[Keys.CORNERS] },
+                    widgetBase = AppTheme.entries.find { it.storageKey == prefs[Keys.WIDGET_BASE] }
+                ),
                 onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
                 focusMinutes = focus,
                 breakMinutes = rest,
@@ -88,9 +107,15 @@ class PacerPreferencesRepository(
             )
         }
 
-    override suspend fun setTheme(theme: AppTheme) {
+    override suspend fun setCustomTheme(config: CustomThemeConfig) {
+        require(config.accentHex == null || CustomThemeConfig.hexPattern.matches(config.accentHex))
         dataStore.edit { prefs ->
-            prefs[Keys.SELECTED_THEME] = theme.storageKey
+            prefs[Keys.SELECTED_THEME] = config.base.storageKey
+            prefs[Keys.ACCENT] = config.accentHex.orEmpty()
+            prefs[Keys.FONT] = config.font?.name.orEmpty()
+            prefs[Keys.WEIGHT] = config.weight.name
+            prefs[Keys.CORNERS] = config.corners?.name.orEmpty()
+            prefs[Keys.WIDGET_BASE] = config.widgetBase?.storageKey.orEmpty()
         }
     }
 

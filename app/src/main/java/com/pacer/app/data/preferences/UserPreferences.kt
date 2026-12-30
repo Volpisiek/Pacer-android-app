@@ -4,6 +4,7 @@ import com.pacer.app.data.model.AppTheme
 import com.pacer.app.data.model.CompletionSoundMode
 import com.pacer.app.data.model.PomodoroPresets
 import com.pacer.app.data.model.QuoteAuthorFilter
+import com.pacer.app.data.model.CustomThemeConfig
 import com.pacer.app.data.model.TimerPreset
 
 data class UserPreferences(
@@ -14,7 +15,8 @@ data class UserPreferences(
     val completionSoundMode: CompletionSoundMode = CompletionSoundMode.GONG,
     val vibrationEnabled: Boolean = true,
     val autoStartNextPhase: Boolean = false,
-    val quoteAuthorFilter: QuoteAuthorFilter = QuoteAuthorFilter.ALL
+    val quoteAuthorFilter: QuoteAuthorFilter = QuoteAuthorFilter.ALL,
+    val customTheme: CustomThemeConfig = CustomThemeConfig(selectedTheme)
 ) {
     val activePreset: TimerPreset
         get() = TimerPreset(

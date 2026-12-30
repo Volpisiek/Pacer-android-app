@@ -88,7 +88,7 @@ fun PacerPrimaryButton(
         enabled = enabled,
         shape = RoundedCornerShape(tokens.cornerRadius),
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.accent,
+            containerColor = colors.accentFill,
             contentColor = colors.onAccent,
             disabledContainerColor = colors.surfaceSubtle,
             disabledContentColor = colors.textSecondary
@@ -242,7 +242,7 @@ fun PacerCheckboxBox(
         modifier = modifier
             .size(22.dp)
             .background(
-                color = if (checked) colors.accent else colors.background,
+                color = if (checked) colors.accentFill else colors.background,
                 shape = shape
             )
             .border(

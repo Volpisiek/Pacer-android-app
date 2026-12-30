@@ -46,6 +46,9 @@ interface TaskDao {
     )
     suspend fun getTasksForDaySnapshot(epochDay: Long): List<TaskEntity>
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCalendarTasks(tasks: List<TaskEntity>): List<Long>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(task: TaskEntity): Long
 

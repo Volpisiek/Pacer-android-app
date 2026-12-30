@@ -48,3 +48,10 @@ app/src/main/java/.../
 ├── service/     # Foreground Service dla timera + odtwarzanie dźwięku
 ├── ui/          # Ekrany (Onboarding, Timer, Tasks, Stats, Settings) + theme (3 motywy)
 └── widget/      # Widgety Jetpack Glance
+
+## Motyw, kalendarz i widgety
+
+- W ustawieniach wybierz preset lub dostosuj bazę, akcent, cyfry i narożniki. HEX zatwierdź przyciskiem „Zastosuj”. Pozostałe zmiany zapisują się od razu. Widgety mogą mieć osobną bazę.
+- W Kalendarzu Google na komputerze otwórz Ustawienia → Importuj/eksportuj → Eksportuj. Rozpakuj ZIP i przenieś wybrany plik ICS na telefon. W Pacerze w Zadaniach lub Ustawieniach wybierz „Importuj kalendarz (.ics)”.
+- Import lokalny do 16 MB zapisuje daty i opisy jako zadania. Godziny służą do ustalenia dnia w strefie urządzenia. Każdy VEVENT z tytułem i prawidłową datą to jeden wpis. Reguły RRULE nie są rozwijane. Powtórny import pomija znane identyfikatory, zachowując stan ukończenia.
+- Lista zadań startuje od 2×2, statystyki od 2×1. Rozciągnij widget w obu kierunkach, aby pokazać pełną listę lub wykres. Dostępne wymiary zależą od launchera.

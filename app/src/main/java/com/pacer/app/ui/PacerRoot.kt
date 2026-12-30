@@ -38,6 +38,7 @@ import com.pacer.app.data.local.entity.PomodoroSessionEntity
 import com.pacer.app.data.local.entity.TaskEntity
 import com.pacer.app.data.local.model.DailyActivitySummary
 import com.pacer.app.data.model.AppTheme
+import com.pacer.app.data.model.CustomThemeConfig
 import com.pacer.app.data.model.CompletionSoundMode
 import com.pacer.app.data.model.QuoteAuthorFilter
 import com.pacer.app.data.preferences.UserPreferences
@@ -84,6 +85,8 @@ fun PacerRoot(
     onSetVibrationEnabled: (Boolean) -> Unit,
     onTestFeedback: () -> Unit,
     onStopFeedback: () -> Unit,
+    onCustomTheme: (CustomThemeConfig) -> Unit = {},
+    onImportCalendar: () -> Unit = {},
     installedVersionName: String = "0.1.0",
     availableUpdate: AppUpdateInfo? = null,
     onDownloadUpdate: (String) -> Unit = {},
@@ -110,6 +113,8 @@ fun PacerRoot(
             onResetTimer = onResetTimer,
             onSwitchPhase = onSwitchPhase,
             onSelectPreset = onSelectPreset,
+            onCustomTheme = onCustomTheme,
+            onImportCalendar = onImportCalendar,
             onAddTask = onAddTask,
             onToggleTask = onToggleTask,
             onDeleteTask = onDeleteTask,
@@ -221,6 +226,8 @@ private fun MainShell(
     onSetVibrationEnabled: (Boolean) -> Unit,
     onTestFeedback: () -> Unit,
     onStopFeedback: () -> Unit,
+    onCustomTheme: (CustomThemeConfig) -> Unit = {},
+    onImportCalendar: () -> Unit = {},
     installedVersionName: String = "0.1.0",
     availableUpdate: AppUpdateInfo? = null,
     onDownloadUpdate: (String) -> Unit = {},
@@ -321,6 +328,7 @@ private fun MainShell(
                         )
 
                         PacerTab.TASKS -> TasksScreen(
+                            onImportCalendar = onImportCalendar,
                             tasks = tasks,
                             onAddTask = onAddTask,
                             onToggleTask = onToggleTask,
@@ -334,6 +342,8 @@ private fun MainShell(
                         )
 
                         PacerTab.SETTINGS -> SettingsScreen(
+                            onCustomTheme = onCustomTheme,
+                            onImportCalendar = onImportCalendar,
                             preferences = preferences,
                             onSelectTheme = onSelectTheme,
                             onSetAutoStartNextPhase = onSetAutoStartNextPhase,

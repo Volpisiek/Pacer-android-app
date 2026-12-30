@@ -3,6 +3,9 @@ package com.pacer.app
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,13 +16,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pacer.app.data.calendar.IcsCalendarImporter
 import com.pacer.app.data.local.model.DailyActivitySummary
 import com.pacer.app.data.update.AppUpdateInfo
 import com.pacer.app.ui.PacerRoot
 import com.pacer.app.ui.theme.PacerTheme
 import com.pacer.app.widget.PacerWidgetUpdater
 import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -37,6 +43,29 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val scope = rememberCoroutineScope()
+            val calendarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                scope.launch {
+                    val message = try {
+                        withContext(Dispatchers.IO) {
+                            val events = requireNotNull(contentResolver.openInputStream(uri)).use {
+                                IcsCalendarImporter.parse(it)
+                            }
+                            if (events.isEmpty()) getString(R.string.calendar_empty)
+                            else {
+                                val added = taskRepository.importCalendar(events)
+                                if (added > 0) PacerWidgetUpdater.refreshAll(applicationContext)
+                                getString(R.string.calendar_imported, added, events.size - added)
+                            }
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        getString(R.string.calendar_error)
+                    }
+                    Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
+                }
+            }
             val todayEpochDay = remember { LocalDate.now().toEpochDay() }
             val rangeStartEpochDay = remember(todayEpochDay) { todayEpochDay - 83L }
             val installedVersion = remember {
@@ -68,7 +97,7 @@ class MainActivity : ComponentActivity() {
 
             val currentPreferences = preferences ?: return@setContent
 
-            PacerTheme(theme = currentPreferences.selectedTheme) {
+            PacerTheme(config = currentPreferences.customTheme) {
                 PacerRoot(
                     preferences = currentPreferences,
                     timerState = timerState,
@@ -76,6 +105,13 @@ class MainActivity : ComponentActivity() {
                     todaySummary = todaySummary,
                     activityRange = activityRange,
                     recentSessions = recentSessions,
+                    onImportCalendar = { calendarPicker.launch(arrayOf("text/calendar", "*/*")) },
+                    onCustomTheme = { config ->
+                        scope.launch {
+                            preferencesRepository.setCustomTheme(config)
+                            PacerWidgetUpdater.refreshAll(applicationContext)
+                        }
+                    },
                     onSelectTheme = { theme ->
                         scope.launch {
                             preferencesRepository.setTheme(theme)
