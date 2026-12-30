@@ -21,8 +21,7 @@ data class Quote(
 
 object PacerQuotes {
     val all: List<Quote> = listOf(
-        Quote("Music survives everything, and like God, it is always present.", "Eric Clapton", QuoteAuthorFilter.MUSIC),
-        Quote("It needs no help, and suffers no hindrance.", "Eric Clapton", QuoteAuthorFilter.MUSIC),
+        Quote("Music survives everything, and like God, it is always present. It needs no help, and suffers no hindrance.", "Eric Clapton", QuoteAuthorFilter.MUSIC),
         Quote("Blues is easy to play, but hard to feel.", "Jimi Hendrix", QuoteAuthorFilter.MUSIC),
         Quote("I don’t really live on compliments.", "Jimi Hendrix", QuoteAuthorFilter.MUSIC),
         Quote("Start with a shovel, wind up with a spoon.", "Jimi Hendrix", QuoteAuthorFilter.MUSIC),
@@ -37,11 +36,12 @@ object PacerQuotes {
         Quote("Wisdom is the daughter of experience.", "Leonardo da Vinci", QuoteAuthorFilter.SCIENCE),
         Quote("We shape our buildings and afterwards our buildings shape us.", "Winston Churchill", QuoteAuthorFilter.SCIENCE),
         Quote("You do not rise to the level of your goals. You fall to the level of your systems.", "James Clear", QuoteAuthorFilter.SCIENCE),
+        Quote("Nothing, Lucilius, is ours, except time.", "Seneca", QuoteAuthorFilter.SCIENCE),
         Quote("While we are postponing, life speeds by.", "Seneca", QuoteAuthorFilter.SCIENCE),
         Quote("Lay hold of today’s task, and you will not need to depend so much upon to-morrow.", "Seneca", QuoteAuthorFilter.SCIENCE),
         Quote("To be everywhere is to be nowhere.", "Seneca", QuoteAuthorFilter.SCIENCE),
         Quote("We suffer more often in imagination than in reality.", "Seneca", QuoteAuthorFilter.SCIENCE),
-        Quote("As long as you live, keep learning how to live.", "Seneca", QuoteAuthorFilter.SCIENCE),
+        Quote("You should keep learning as long as you are ignorant,—even to the end of your life, if there is anything in the proverb.", "Seneca", QuoteAuthorFilter.SCIENCE),
         Quote("Do every act of thy life as if it were the last.", "Marcus Aurelius", QuoteAuthorFilter.SCIENCE),
         Quote("Look within.", "Marcus Aurelius", QuoteAuthorFilter.SCIENCE),
         Quote("If it is not right, do not do it. If it is not true, do not say it.", "Marcus Aurelius", QuoteAuthorFilter.SCIENCE),
@@ -56,7 +56,7 @@ object PacerQuotes {
         Quote("Some books are to be tasted, others to be swallowed, and some few to be chewed and digested.", "Francis Bacon", QuoteAuthorFilter.SCIENCE),
         Quote("I think, therefore I am.", "René Descartes", QuoteAuthorFilter.SCIENCE),
         Quote("If I have seen further it is by standing on the shoulders of Giants.", "Isaac Newton", QuoteAuthorFilter.SCIENCE),
-        Quote("I am a firm believer, that without speculation there is no good and original observation.", "Charles Darwin", QuoteAuthorFilter.SCIENCE),
+        Quote("I am a firm believer that without speculation there is no good and original observation.", "Charles Darwin", QuoteAuthorFilter.SCIENCE),
         Quote("The Analytical Engine weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves.", "Ada Lovelace", QuoteAuthorFilter.SCIENCE),
         Quote("Nothing is too wonderful to be true, if it be consistent with the laws of nature.", "Michael Faraday", QuoteAuthorFilter.SCIENCE),
         Quote("My experience is what I agree to attend to.", "William James", QuoteAuthorFilter.SCIENCE),

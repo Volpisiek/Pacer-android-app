@@ -597,11 +597,10 @@
     }
     .widget-task:last-child { border-bottom: none; }
     .widget-marker {
-      color: var(--text-sec);
+      color: var(--accent);
       font-size: 14px;
       line-height: 1;
     }
-    .widget-marker { color: var(--accent); }
     .widget-task { background: transparent; color: inherit; width: 100%; text-align: left; }
     .widget-task span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .widget-task small { display: block; color: var(--text-sec); margin-top: 2px; }
@@ -959,14 +958,13 @@
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const dayKey = (d) => d.toISOString().slice(0, 10);
+    const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
     const fmtShort = (d) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
     const fmtFull = (d) => `${fmtShort(d)}.${d.getFullYear()}`;
 
     const QUOTES = [
-      {"text": "Music survives everything, and like God, it is always present.", "author": "Eric Clapton", "key": "music"},
-      {"text": "It needs no help, and suffers no hindrance.", "author": "Eric Clapton", "key": "music"},
+      {"text": "Music survives everything, and like God, it is always present. It needs no help, and suffers no hindrance.", "author": "Eric Clapton", "key": "music"},
       {"text": "Blues is easy to play, but hard to feel.", "author": "Jimi Hendrix", "key": "music"},
       {"text": "I don’t really live on compliments.", "author": "Jimi Hendrix", "key": "music"},
       {"text": "Start with a shovel, wind up with a spoon.", "author": "Jimi Hendrix", "key": "music"},
@@ -981,11 +979,12 @@
       {"text": "Wisdom is the daughter of experience.", "author": "Leonardo da Vinci", "key": "science"},
       {"text": "We shape our buildings and afterwards our buildings shape us.", "author": "Winston Churchill", "key": "science"},
       {"text": "You do not rise to the level of your goals. You fall to the level of your systems.", "author": "James Clear", "key": "science"},
+      {"text": "Nothing, Lucilius, is ours, except time.", "author": "Seneca", "key": "science"},
       {"text": "While we are postponing, life speeds by.", "author": "Seneca", "key": "science"},
       {"text": "Lay hold of today’s task, and you will not need to depend so much upon to-morrow.", "author": "Seneca", "key": "science"},
       {"text": "To be everywhere is to be nowhere.", "author": "Seneca", "key": "science"},
       {"text": "We suffer more often in imagination than in reality.", "author": "Seneca", "key": "science"},
-      {"text": "As long as you live, keep learning how to live.", "author": "Seneca", "key": "science"},
+      {"text": "You should keep learning as long as you are ignorant,—even to the end of your life, if there is anything in the proverb.", "author": "Seneca", "key": "science"},
       {"text": "Do every act of thy life as if it were the last.", "author": "Marcus Aurelius", "key": "science"},
       {"text": "Look within.", "author": "Marcus Aurelius", "key": "science"},
       {"text": "If it is not right, do not do it. If it is not true, do not say it.", "author": "Marcus Aurelius", "key": "science"},
@@ -1000,7 +999,7 @@
       {"text": "Some books are to be tasted, others to be swallowed, and some few to be chewed and digested.", "author": "Francis Bacon", "key": "science"},
       {"text": "I think, therefore I am.", "author": "René Descartes", "key": "science"},
       {"text": "If I have seen further it is by standing on the shoulders of Giants.", "author": "Isaac Newton", "key": "science"},
-      {"text": "I am a firm believer, that without speculation there is no good and original observation.", "author": "Charles Darwin", "key": "science"},
+      {"text": "I am a firm believer that without speculation there is no good and original observation.", "author": "Charles Darwin", "key": "science"},
       {"text": "The Analytical Engine weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves.", "author": "Ada Lovelace", "key": "science"},
       {"text": "Nothing is too wonderful to be true, if it be consistent with the laws of nature.", "author": "Michael Faraday", "key": "science"},
       {"text": "My experience is what I agree to attend to.", "author": "William James", "key": "science"},
@@ -1152,9 +1151,15 @@
     }
 
     document.getElementById("demo-quote").onclick = () => {
-      if (state.status !== "running") toggleTimerRun(false);
-      pickQuote();
-      renderTimer();
+      setMode("app");
+      setTab("timer");
+      if (state.status === "idle") {
+        toggleTimerRun(false);
+      } else {
+        pickQuote();
+        if (state.status === "paused") toggleTimerRun(false);
+        else renderTimer();
+      }
     };
 
     function pickQuote() {
@@ -1382,6 +1387,10 @@
       return { text: fmtShort(d), overdue: due < dayKey(today) };
     }
 
+    function escapeTitle(title) {
+      return title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
     function renderTasks() {
       const list = document.getElementById("task-list");
       const sorted = [...state.tasks].sort((a, b) => Number(a.done) - Number(b.done));
@@ -1391,7 +1400,7 @@
           <div class="task-row" data-toggle="${t.id}">
             <div class="checkbox ${t.done ? "checked" : ""}">${t.done ? "✓" : ""}</div>
             <div style="flex:1;min-width:0;">
-              <div class="task-title ${t.done ? "done" : ""}">${t.title}</div>
+              <div class="task-title ${t.done ? "done" : ""}">${escapeTitle(t.title)}</div>
               ${due ? `<div class="task-due ${!t.done && due.overdue ? "overdue" : ""}">${due.text}</div>` : ""}
             </div>
             <button class="task-del" data-del="${t.id}" title="Usuń">×</button>

@@ -493,7 +493,7 @@ private fun CustomPresetDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    if (isValid && parsedFocus != null && parsedBreak != null) {
+                    if (isValid) {
                         onSave(parsedFocus, parsedBreak)
                     }
                 },
